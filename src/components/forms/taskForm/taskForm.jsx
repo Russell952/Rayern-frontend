@@ -13,12 +13,20 @@ const statusOptions = [
   { value: 'Todo', label: 'Todo' },
   { value: 'In Progress', label: 'In Progress' },
   { value: 'Completed', label: 'Completed' },
+  { value: 'Cancelled', label: 'Cancelled' },
 ]
+
+function memberName(member) {
+  const full = [member.firstName, member.lastName].filter(Boolean).join(' ').trim()
+  return full || member.email || 'Member'
+}
 
 export default function TaskForm({
   values,
   errors,
   projects = [],
+  members = [],
+  assigneeLocked = false,
   onChange,
   onSubmit,
   formId = 'task-form',
@@ -28,6 +36,11 @@ export default function TaskForm({
   const projectOptions = projects.map((project) => ({
     value: project._id ?? project.id,
     label: project.name,
+  }))
+
+  const memberOptions = members.map((member) => ({
+    value: member.userId,
+    label: `${memberName(member)} (${member.role || 'member'})`,
   }))
 
   return (
@@ -72,6 +85,33 @@ export default function TaskForm({
           options={statusOptions}
           error={errors.status}
         />
+
+        <div className={styles.fullWidth}>
+          <Select
+            label="Assignee"
+            name="assignee"
+            value={values.assignee || ''}
+            onChange={onChange}
+            options={memberOptions}
+            error={errors.assignee}
+            placeholder={
+              memberOptions.length > 0
+                ? 'Unassigned'
+                : 'No active members available'
+            }
+            optional
+            disabled={assigneeLocked || memberOptions.length === 0}
+          />
+          {assigneeLocked ? (
+            <span className={styles.helpText}>
+              This task is completed. Reopen it before changing the assignee.
+            </span>
+          ) : (
+            <span className={styles.helpText}>
+              One assignee per task, chosen from active workspace members.
+            </span>
+          )}
+        </div>
 
         <Input
           label="Due Date"

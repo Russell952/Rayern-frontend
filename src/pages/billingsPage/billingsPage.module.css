@@ -112,6 +112,48 @@
 }
 
 /* --------------------------------------------------
+   Support Code
+-------------------------------------------------- */
+
+.redeemForm {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.redeemForm label {
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.redeemRow {
+  display: flex;
+  gap: 10px;
+}
+
+.redeemRow input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+}
+
+.redeemRow button {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------
    Plan Cards
 -------------------------------------------------- */
 
@@ -808,8 +850,17 @@
   .currentPlan,
   .planCard,
   .paymentCard,
+  .redeemForm,
   .dangerZone {
     padding: 18px;
+  }
+
+  .redeemRow {
+    flex-direction: column;
+  }
+
+  .redeemRow button {
+    width: 100%;
   }
 
   .currentPlan {

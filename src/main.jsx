@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './app.jsx'
 
 import { AuthProvider } from './context/authContext.jsx'
+import { WorkspaceProvider } from './context/workspaceContext.jsx'
 import { ConsentProvider } from './context/consentContext.jsx'
 
 import './index.css'
@@ -30,7 +31,9 @@ ReactDOM.createRoot(
     <BrowserRouter>
       <ConsentProvider>
         <AuthProvider>
-          <App />
+          <WorkspaceProvider>
+            <App />
+          </WorkspaceProvider>
         </AuthProvider>
       </ConsentProvider>
     </BrowserRouter>

@@ -212,12 +212,18 @@ test('signup uses the Rayern brand, not RATERN', () => {
   assert.match(signup, /<strong>Rayern<\/strong>/)
 })
 
-test('notification settings do not pretend to save preferences', () => {
-  assert.doesNotMatch(notificationSettings, /preferences saved/i)
-  assert.match(notificationSettings, /cannot be saved/)
-  assert.match(notificationSettings, /not connected yet/)
-  assert.match(notificationSettings, /disabled/)
-  assert.doesNotMatch(notificationSettings, /<form\b/)
+test('notification settings persist preferences through the account API', () => {
+  assert.match(
+    notificationSettings,
+    /\.get\('\/account\/notification-preferences'\)/,
+  )
+  assert.match(
+    notificationSettings,
+    /\.patch\(\s*'\/account\/notification-preferences'/,
+  )
+  assert.match(notificationSettings, /<form\b/)
+  assert.doesNotMatch(notificationSettings, /cannot be saved/)
+  assert.doesNotMatch(notificationSettings, /not connected yet/)
 })
 
 test('visit beacons use the mounted route surface, not an app default', () => {

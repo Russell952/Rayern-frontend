@@ -2,7 +2,7 @@ import { Plus, MagnifyingGlass } from '@phosphor-icons/react'
 
 import styles from './taskToolbar.module.css'
 
-export default function TaskToolbar({ search, onSearchChange, filter, onFilterChange, sort, onSortChange, viewMode, onViewChange, onCreate }) {
+export default function TaskToolbar({ search, onSearchChange, filter, onFilterChange, assigneeFilter = 'all', onAssigneeFilterChange, sort, onSortChange, viewMode, onViewChange, onCreate }) {
   return (
     <div className={styles.toolbar}>
       <div className={styles.controls}>
@@ -24,6 +24,16 @@ export default function TaskToolbar({ search, onSearchChange, filter, onFilterCh
           <option value="High">High</option>
           <option value="Medium">Medium</option>
           <option value="Low">Low</option>
+        </select>
+
+        <select
+          className={styles.select}
+          value={assigneeFilter}
+          onChange={(event) => onAssigneeFilterChange?.(event.target.value)}
+          aria-label="Filter by assignee"
+        >
+          <option value="all">All assignees</option>
+          <option value="me">Assigned to me</option>
         </select>
 
         <select className={styles.select} value={sort} onChange={(event) => onSortChange(event.target.value)} aria-label="Sort tasks">

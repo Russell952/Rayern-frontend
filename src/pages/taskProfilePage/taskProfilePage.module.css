@@ -351,6 +351,288 @@
   white-space: nowrap;
 }
 
+.detailItem > .inlinePicker {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+
+  white-space: normal;
+}
+
+.inlinePicker small,
+.subtaskCopy small,
+.subtaskEditForm small {
+  color: var(--task-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.assigneeSelect,
+.subtaskSelect,
+.subtaskForm input,
+.subtaskForm select,
+.subtaskEditForm input,
+.subtaskEditForm select,
+.subtaskEditForm textarea,
+.commentForm textarea,
+.optionalCommentInput {
+  min-height: 38px;
+  padding: 8px 10px;
+
+  border: 1px solid var(--task-border);
+  border-radius: var(--task-radius-sm);
+
+  background: var(--task-surface);
+  color: var(--task-text);
+
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.assigneeSelect {
+  max-width: 240px;
+}
+
+.assigneeSelect:disabled,
+.subtaskSelect:disabled,
+.optionalCommentInput:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.fullWidthPanel {
+  width: 100%;
+}
+
+.progressBadge {
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  background: var(--task-primary-soft);
+  color: var(--task-primary);
+
+  font-size: 0.76rem;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+/* Status actions */
+
+.statusActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.optionalCommentInput {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.optionalCheckbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--task-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.helperText {
+  margin: 12px 0 0;
+
+  color: var(--task-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Subtasks */
+
+.subtaskForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 240px) auto;
+  gap: 10px;
+
+  margin-bottom: 16px;
+}
+
+.subtaskList {
+  display: grid;
+  gap: 10px;
+}
+
+.subtaskRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--task-border);
+  border-radius: var(--task-radius-md);
+
+  background: var(--task-bg);
+}
+
+.subtaskCopy {
+  min-width: 0;
+}
+
+.subtaskCopy strong {
+  display: block;
+
+  color: var(--task-text);
+  font-size: 0.88rem;
+}
+
+.subtaskCopy p {
+  margin: 4px 0;
+
+  color: var(--task-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.subtaskControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  flex-shrink: 0;
+}
+
+.subtaskSelect {
+  max-width: 150px;
+}
+
+.subtaskEditForm {
+  display: grid;
+  gap: 14px;
+}
+
+.subtaskEditForm label {
+  display: grid;
+  gap: 6px;
+
+  color: var(--task-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.subtaskEditForm textarea,
+.commentForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+/* Comments */
+
+.commentList {
+  display: grid;
+  gap: 10px;
+
+  margin-bottom: 16px;
+}
+
+.commentItem {
+  padding: 12px 14px;
+
+  border: 1px solid var(--task-border);
+  border-radius: var(--task-radius-md);
+
+  background: var(--task-bg);
+}
+
+.commentMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 6px;
+}
+
+.commentMeta strong {
+  color: var(--task-text);
+  font-size: 0.84rem;
+}
+
+.commentMeta span,
+.commentItem small {
+  color: var(--task-text-muted);
+  font-size: 0.74rem;
+}
+
+.commentItem p {
+  margin: 0;
+
+  color: var(--task-text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.commentForm {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+/* Activity history */
+
+.activityList {
+  display: grid;
+  gap: 0;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.activityItem {
+  padding: 11px 0;
+
+  border-bottom: 1px solid var(--task-border);
+}
+
+.activityItem:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.activityItem strong {
+  display: block;
+
+  color: var(--task-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.activityItem span {
+  display: block;
+
+  margin-top: 3px;
+
+  color: var(--task-text-muted);
+  font-size: 0.75rem;
+}
+
 .detailLink {
   overflow: hidden;
 
@@ -551,6 +833,19 @@
 }
 
 @media (max-width: 720px) {
+  .subtaskForm {
+    grid-template-columns: 1fr;
+  }
+
+  .subtaskRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .subtaskControls {
+    justify-content: flex-start;
+  }
+
   .profileHeader {
     flex-direction: column;
   }

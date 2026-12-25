@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../context/authContext.jsx'
+import { useWorkspace } from '../../context/workspaceContext.jsx'
 import api from '../../api/apiClient.js'
+import { canManageWorkspace } from '../../utils/workspaceErrors.js'
 import PageLayout from '../../components/layout/pageLayout/pageLayout.jsx'
 import PageSection from '../../components/ui/pageSection/pageSection.jsx'
 import Toast from '../../components/ui/toast/toast.jsx'
@@ -37,7 +40,16 @@ const CURRENCIES = [
 ]
 
 export default function WorkspaceSettingsPage() {
-  const { workspace } = useAuth()
+  const { workspace: authWorkspace } = useAuth()
+  const {
+    currentWorkspace,
+    currentRole,
+    isLoading: isLoadingWorkspaces,
+    refreshWorkspaces,
+  } = useWorkspace()
+  const workspace = currentWorkspace || authWorkspace
+  const navigate = useNavigate()
+  const canManageSettings = canManageWorkspace(currentRole)
 
   const [isSaving, setIsSaving] = useState(false)
   const [isSavingBranding, setIsSavingBranding] = useState(false)
@@ -93,7 +105,7 @@ export default function WorkspaceSettingsPage() {
   })
 
   useEffect(() => {
-    if (!initialWorkspace) {
+    if (!initialWorkspace || !canManageSettings) {
       return
     }
 
@@ -146,7 +158,7 @@ export default function WorkspaceSettingsPage() {
     return () => {
       active = false
     }
-  }, [initialWorkspace])
+  }, [initialWorkspace, canManageSettings])
 
   const change = (event) => {
     const { name, value } = event.target
@@ -194,6 +206,7 @@ export default function WorkspaceSettingsPage() {
         currency: updated.currency ?? current.currency,
       }))
 
+      await refreshWorkspaces()
       setToast('Organisation settings saved.')
     } catch (requestError) {
       setToast(
@@ -255,7 +268,7 @@ export default function WorkspaceSettingsPage() {
   }
 
   const handleDeleteWorkspace = () => {
-    setToast('Organisation deletion is not available yet.')
+    navigate('/settings/workspace/delete')
   }
 
   const isLoading =
@@ -271,6 +284,55 @@ export default function WorkspaceSettingsPage() {
     serverWorkspace?.description ??
     form.description ??
     null
+
+  if (!currentRole && isLoadingWorkspaces) {
+    return (
+      <PageLayout
+        title="Organisation settings"
+        subtitle="Manage your organisation"
+      >
+        <PageSection>
+          <div className={styles.page}>
+            <section className={styles.section}>
+              <p className={styles.helpText}>Loading organisation settings...</p>
+            </section>
+          </div>
+        </PageSection>
+      </PageLayout>
+    )
+  }
+
+  if (!canManageSettings) {
+    return (
+      <PageLayout
+        title="Organisation settings"
+        subtitle="Manage your organisation"
+      >
+        <PageSection>
+          <div className={styles.page}>
+            <section className={styles.section}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <span className={styles.eyebrow}>Access</span>
+                  <h2>You do not have permission to view organisation settings</h2>
+                  <p>
+                    Only an Owner or Admin can view and change organisation
+                    settings. Ask a workspace Owner or Admin if you need a
+                    change.
+                  </p>
+                </div>
+              </div>
+              <div className={styles.formActions}>
+                <Link className="ghost-btn" to="/settings">
+                  Back to settings
+                </Link>
+              </div>
+            </section>
+          </div>
+        </PageSection>
+      </PageLayout>
+    )
+  }
 
   return (
     <PageLayout
@@ -311,7 +373,11 @@ export default function WorkspaceSettingsPage() {
               </span>
             ) : (
               <span className={styles.workspaceStatus}>
-                Active
+                {currentWorkspace?.status === 'paused'
+                  ? 'Paused'
+                  : currentWorkspace?.status === 'pending_deletion'
+                    ? 'Pending deletion'
+                    : 'Active'}
               </span>
             )}
           </section>
@@ -645,9 +711,9 @@ export default function WorkspaceSettingsPage() {
               <h2>Delete organisation</h2>
 
               <p>
-                Permanently delete this organisation and
-                all of its data. This action cannot be
-                undone.
+                Request deletion of this organisation. The workspace becomes
+                read-only for a pending period, and the Owner can cancel
+                before all data and memberships are permanently removed.
               </p>
             </div>
 

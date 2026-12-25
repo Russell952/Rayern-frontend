@@ -1,0 +1,186 @@
+.page {
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding: 22px;
+
+  border: 1px solid var(--border, #e7e9ee);
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+
+  color: var(--text-secondary, #686d78);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.hero p {
+  margin: 8px 0 0;
+  max-width: 720px;
+  color: var(--text-secondary, #686d78);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.retentionBadge {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 999px;
+
+  background: #eef2ff;
+  color: #312e81;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid #f1d39a;
+  border-radius: 12px;
+  background: #fff9ec;
+  color: #5b430f;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid #efcccc;
+  border-radius: 12px;
+  background: #fff4f4;
+  color: #991b1b;
+  font-size: 0.82rem;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  padding: 14px 16px;
+
+  border: 1px solid var(--border, #e7e9ee);
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+}
+
+.itemCopy {
+  min-width: 0;
+}
+
+.type {
+  display: inline-block;
+  margin-bottom: 4px;
+
+  color: var(--text-secondary, #686d78);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.itemCopy strong {
+  display: block;
+  overflow: hidden;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemCopy p {
+  margin: 5px 0 0;
+  color: var(--text-secondary, #686d78);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.restoreButton,
+.deleteButton {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restoreButton {
+  border: 1px solid #cfd6ff;
+  background: #eef2ff;
+  color: #312e81;
+}
+
+.deleteButton {
+  border: 1px solid #efcccc;
+  background: #ffffff;
+  color: #b91c1c;
+}
+
+.restoreButton:disabled,
+.deleteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.empty {
+  padding: 34px 20px;
+  border: 1px dashed var(--border, #e7e9ee);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.empty p {
+  margin: 6px 0 0;
+  color: var(--text-secondary, #686d78);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 700px) {
+  .hero,
+  .item {
+    flex-direction: column;
+  }
+
+  .itemActions {
+    justify-content: flex-start;
+  }
+}

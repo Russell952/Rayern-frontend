@@ -10,6 +10,11 @@
 
 export const USER_KEY = 'rayern_user'
 
+// Non-secret id of the workspace selected in the switcher. The API still
+// authorizes every request; this value only chooses which X-Workspace-Id
+// header the client sends.
+export const CURRENT_WORKSPACE_KEY = 'rayern_current_workspace'
+
 export const SESSION_EXPIRED_EVENT = 'rayern:session-expired'
 
 // The API answered 403 EMAIL_VERIFICATION_REQUIRED: the grace period is

@@ -9,6 +9,7 @@ import Modal from '../../components/ui/modal/modal.jsx'
 import Toast from '../../components/ui/toast/toast.jsx'
 
 import api from '../../api/apiClient.js'
+import { useWorkspace } from '../../context/workspaceContext.jsx'
 import { formatFileSize } from '../../utils/format.js'
 
 import styles from './billingsPage.module.css'
@@ -87,6 +88,8 @@ function pricePresentation(plan, interval) {
 }
 
 export default function BillingSettingsPage() {
+  const { currentWorkspace } = useWorkspace()
+  const canManageBilling = Boolean(currentWorkspace?.canManageBilling)
   const [billing, setBilling] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -97,10 +100,17 @@ export default function BillingSettingsPage() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
   const [cancelLoading, setCancelLoading] = useState(false)
   const [toast, setToast] = useState('')
+  const [supportCode, setSupportCode] = useState('')
+  const [redeemLoading, setRedeemLoading] = useState(false)
 
   const [searchParams, setSearchParams] = useSearchParams()
 
   const loadBilling = useCallback(async () => {
+    if (!canManageBilling) {
+      setIsLoading(false)
+      return
+    }
+
     setIsLoading(true)
     setLoadError('')
 
@@ -116,7 +126,7 @@ export default function BillingSettingsPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [canManageBilling])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mirrors provider data into local UI state; existing behaviour
@@ -126,7 +136,7 @@ export default function BillingSettingsPage() {
   useEffect(() => {
     const reference = searchParams.get('reference')
 
-    if (!reference || verifyingReference) {
+    if (!canManageBilling || !reference || verifyingReference) {
       return
     }
 
@@ -173,7 +183,7 @@ export default function BillingSettingsPage() {
     return () => {
       cancelled = true
     }
-  }, [searchParams, verifyingReference, setSearchParams, loadBilling])
+  }, [canManageBilling, searchParams, verifyingReference, setSearchParams, loadBilling])
 
   const plans = billing?.plans ?? []
   const subscription = billing?.subscription ?? null
@@ -185,6 +195,9 @@ export default function BillingSettingsPage() {
     Boolean(subscription) &&
     currentPlanId !== 'starter' &&
     KEEP_ALIVE_STATUSES.includes(subscription.status)
+
+  const isCustomPlan = Boolean(hasPaidSubscription && subscription?.isCustom)
+  const customLimits = subscription?.customLimits ?? null
 
   const isNonRenewing =
     subscription?.status === 'non_renewing' ||
@@ -253,6 +266,7 @@ export default function BillingSettingsPage() {
 
   const confirmCancelSubscription = async () => {
     setCancelLoading(true)
+    const wasCustom = isCustomPlan
 
     try {
       await api.post('/billing/cancel')
@@ -260,9 +274,11 @@ export default function BillingSettingsPage() {
       closeCancelModal()
 
       setToast(
-        `Your subscription will stay active until ${
-          formatDate(subscription?.currentPeriodEnd) || 'the end of the period'
-        }.`,
+        wasCustom
+          ? 'Your support custom plan ended. The account is now on Starter; extra workspaces are paused and your data is kept.'
+          : `Your subscription will stay active until ${
+              formatDate(subscription?.currentPeriodEnd) || 'the end of the period'
+            }.`,
       )
 
       await loadBilling()
@@ -272,6 +288,29 @@ export default function BillingSettingsPage() {
         requestError.message ||
           'Cancellation failed. Please try again shortly.',
       )
+    }
+  }
+
+  const handleRedeemSupportCode = async (event) => {
+    event.preventDefault()
+    const trimmed = supportCode.trim()
+
+    if (!trimmed || redeemLoading) return
+
+    setRedeemLoading(true)
+
+    try {
+      const response = await api.post('/billing/redeem-code', { code: trimmed })
+
+      if (response?.data?.billing) {
+        setBilling(response.data.billing)
+      }
+      setSupportCode('')
+      setToast(response?.data?.message || 'Your support plan is now active.')
+    } catch (requestError) {
+      setToast(requestError.message || 'This support code could not be applied.')
+    } finally {
+      setRedeemLoading(false)
     }
   }
 
@@ -294,6 +333,32 @@ export default function BillingSettingsPage() {
           ),
         )
       : 0
+
+  if (currentWorkspace && !canManageBilling) {
+    return (
+      <PageLayout
+        title="Billing & Subscription"
+        subtitle="Owner only"
+        actions={
+          <Link to="/settings" className="ghost-btn">
+            <ArrowLeft size={15} weight="bold" aria-hidden="true" />
+            Back to settings
+          </Link>
+        }
+      >
+        <PageSection>
+          <div className={styles.page}>
+            <div className={styles.errorBanner} role="alert">
+              <span>
+                Billing is available to the account Owner only. Admin and
+                Member roles cannot view or change the subscription.
+              </span>
+            </div>
+          </div>
+        </PageSection>
+      </PageLayout>
+    )
+  }
 
   return (
     <PageLayout
@@ -378,9 +443,28 @@ export default function BillingSettingsPage() {
                     <Badge tone={subscriptionBadge.tone}>
                       {subscriptionBadge.label}
                     </Badge>
+                    {isCustomPlan ? (
+                      <Badge tone="lead">Custom support plan</Badge>
+                    ) : null}
                   </div>
 
-                  {isNonRenewing && subscription?.currentPeriodEnd && (
+                  {isCustomPlan ? (
+                    <p>
+                      A repeating custom plan at your agreed monthly total. It
+                      has no expiry and needs no renewal. Capacity:{' '}
+                      <strong>
+                        {customLimits?.maxWorkspaces ?? '—'} workspace
+                        {customLimits?.maxWorkspaces === 1 ? '' : 's'}
+                      </strong>
+                      ,{' '}
+                      <strong>
+                        {customLimits?.maxTeamSeats ?? '—'} seat
+                        {customLimits?.maxTeamSeats === 1 ? '' : 's'} per
+                        workspace
+                      </strong>
+                      .
+                    </p>
+                  ) : isNonRenewing && subscription?.currentPeriodEnd ? (
                     <p>
                       Your subscription remains active until{' '}
                       <strong>
@@ -388,9 +472,7 @@ export default function BillingSettingsPage() {
                       </strong>
                       .
                     </p>
-                  )}
-
-                  {!isNonRenewing && (
+                  ) : (
                     <p>{currentPlanData?.description}</p>
                   )}
                 </div>
@@ -400,6 +482,17 @@ export default function BillingSettingsPage() {
                     <>
                       <strong>Free</strong>
                       <span>forever</span>
+                    </>
+                  ) : isCustomPlan ? (
+                    <>
+                      <strong>
+                        {formatMoney(
+                          subscription.customMonthlyAmount ?? 0,
+                          currentPlanData?.currency,
+                        )}
+                      </strong>
+
+                      <span>per month · custom total</span>
                     </>
                   ) : subscription.billingInterval === 'annual' ? (
                     <>
@@ -433,12 +526,57 @@ export default function BillingSettingsPage() {
                     </>
                   )}
 
-                  {hasPaidSubscription && subscription?.currentPeriodEnd && (
-                    <span className={styles.periodNote}>
-                      Period ends {formatDate(subscription.currentPeriodEnd)}
-                    </span>
-                  )}
+                  {hasPaidSubscription &&
+                    !isCustomPlan &&
+                    subscription?.currentPeriodEnd && (
+                      <span className={styles.periodNote}>
+                        Period ends {formatDate(subscription.currentPeriodEnd)}
+                      </span>
+                    )}
                 </div>
+              </section>
+
+              <section className={styles.section}>
+                <div className={styles.sectionHeader}>
+                  <div>
+                    <span className={styles.eyebrow}>
+                      Support plan
+                    </span>
+
+                    <h2>Redeem a support code</h2>
+
+                    <p>
+                      Enter the single-use code issued for this account. The
+                      code sets your repeating custom monthly plan and
+                      capacity.
+                    </p>
+                  </div>
+                </div>
+
+                <form
+                  className={styles.redeemForm}
+                  onSubmit={handleRedeemSupportCode}
+                >
+                  <label htmlFor="support-code">Support code</label>
+                  <div className={styles.redeemRow}>
+                    <input
+                      id="support-code"
+                      name="supportCode"
+                      value={supportCode}
+                      onChange={(event) => setSupportCode(event.target.value)}
+                      placeholder="RAY-SUP-XXXX-XXXX-XXXX"
+                      autoComplete="off"
+                      disabled={redeemLoading}
+                    />
+                    <button
+                      className="primary-btn"
+                      type="submit"
+                      disabled={redeemLoading || !supportCode.trim()}
+                    >
+                      {redeemLoading ? 'Applying…' : 'Redeem code'}
+                    </button>
+                  </div>
+                </form>
               </section>
 
               <section className={styles.section}>
@@ -794,7 +932,13 @@ export default function BillingSettingsPage() {
                       Cancel subscription
                     </h2>
 
-                    {isNonRenewing ? (
+                    {isCustomPlan ? (
+                      <p>
+                        Cancelling ends your support custom plan now and moves
+                        the account to Starter. Extra workspaces become paused
+                        and read-only; no data is deleted.
+                      </p>
+                    ) : isNonRenewing ? (
                       <p>
                         Your subscription will not renew.
                         Access continues until{' '}
@@ -1006,18 +1150,26 @@ export default function BillingSettingsPage() {
         }
       >
         <div className={styles.confirmContent}>
-          <p>
-            Your{' '}
-            <strong>
-              {currentPlanData?.name ?? currentPlanId}
-            </strong>{' '}
-            plan stays fully active until{' '}
-            <strong>
-              {formatDate(subscription?.currentPeriodEnd)}
-            </strong>
-            . After that your workspace moves to the free
-            Starter plan and you won't be charged again.
-          </p>
+          {isCustomPlan ? (
+            <p>
+              This ends your support custom plan now and moves the account to
+              the free Starter plan. Extra workspaces become paused and
+              read-only. No data is deleted.
+            </p>
+          ) : (
+            <p>
+              Your{' '}
+              <strong>
+                {currentPlanData?.name ?? currentPlanId}
+              </strong>{' '}
+              plan stays fully active until{' '}
+              <strong>
+                {formatDate(subscription?.currentPeriodEnd)}
+              </strong>
+              . After that your workspace moves to the free
+              Starter plan and you won't be charged again.
+            </p>
+          )}
         </div>
       </Modal>
 

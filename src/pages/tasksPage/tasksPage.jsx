@@ -13,9 +13,16 @@ import Toast from '../../components/ui/toast/toast.jsx'
 import ConfirmDialog from '../../components/ui/confirmDialog/confirmDialog.jsx'
 import { useTasks } from '../../context/taskContext.jsx'
 import { useProjects } from '../../context/projectContext.jsx'
+import { useAuth } from '../../context/authContext.jsx'
+import { useWorkspace } from '../../context/workspaceContext.jsx'
+import api from '../../api/apiClient.js'
+import {
+  canDeleteTasks,
+  workspaceErrorMessage,
+} from '../../utils/workspaceErrors.js'
 import styles from './tasksPage.module.css'
 
-const boardColumns = ['Todo', 'In Progress', 'Completed']
+const boardColumns = ['Todo', 'In Progress', 'Completed', 'Cancelled']
 
 const defaultForm = {
   title: '',
@@ -24,6 +31,7 @@ const defaultForm = {
   priority: 'Medium',
   status: 'Todo',
   dueDate: '',
+  assignee: '',
 }
 
 function validateTask(values) {
@@ -61,6 +69,31 @@ export default function TasksPage() {
   } = useTasks()
 
   const { projects = [] } = useProjects()
+  const { user } = useAuth()
+  const signedInUserId = user?.id
+  const { currentRole } = useWorkspace()
+  const canDelete = canDeleteTasks(currentRole)
+
+  const [members, setMembers] = useState([])
+
+  useEffect(() => {
+    let active = true
+
+    api
+      .get('/workspace/members')
+      .then((response) => {
+        if (active) {
+          setMembers(response?.data?.members ?? [])
+        }
+      })
+      .catch(() => {
+        if (active) setMembers([])
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const [searchParams, setSearchParams] =
     useSearchParams()
@@ -75,6 +108,7 @@ export default function TasksPage() {
   const [toastMessage, setToastMessage] = useState('')
   const [search, setSearch] = useState('')
   const [priorityFilter, setPriorityFilter] = useState('All')
+  const [assigneeFilter, setAssigneeFilter] = useState('all')
   const [sortBy, setSortBy] = useState('dueDate')
   const [viewMode, setViewMode] = useState('board')
   const [formValues, setFormValues] = useState(defaultForm)
@@ -159,7 +193,15 @@ export default function TasksPage() {
         const matchesPriority =
           priorityFilter === 'All' || task.priority === priorityFilter
 
-        return matchesSearch && matchesPriority
+        const assigneeId =
+          task.assignee && typeof task.assignee === 'object'
+            ? task.assignee._id ?? task.assignee.id
+            : task.assignee
+        const matchesAssignee =
+          assigneeFilter !== 'me' ||
+          (signedInUserId && String(assigneeId) === String(signedInUserId))
+
+        return matchesSearch && matchesPriority && matchesAssignee
       })
       .sort((left, right) => {
         if (sortBy === 'priority') {
@@ -183,7 +225,7 @@ export default function TasksPage() {
           new Date(right.dueDate || '9999-12-31')
         )
       })
-  }, [tasks, search, priorityFilter, sortBy])
+  }, [tasks, search, priorityFilter, assigneeFilter, sortBy, signedInUserId])
 
   useEffect(() => {
     if (searchParams.get('create') !== '1') {
@@ -218,6 +260,10 @@ export default function TasksPage() {
       dueDate: task.dueDate
         ? String(task.dueDate).slice(0, 10)
         : '',
+      assignee:
+        task.assignee && typeof task.assignee === 'object'
+          ? task.assignee._id ?? task.assignee.id ?? ''
+          : task.assignee ?? '',
     })
 
     setFormErrors({})
@@ -262,6 +308,7 @@ export default function TasksPage() {
         status: formValues.status,
         priority: formValues.priority,
         dueDate: formValues.dueDate || undefined,
+        assignee: formValues.assignee || null,
       })
 
       closeCreateModal()
@@ -299,6 +346,7 @@ export default function TasksPage() {
         status: formValues.status,
         priority: formValues.priority,
         dueDate: formValues.dueDate || undefined,
+        assignee: formValues.assignee || null,
       })
 
       closeEditDrawer()
@@ -324,9 +372,7 @@ export default function TasksPage() {
       setIsDeleteDialogOpen(false)
       showSuccessToast('Task deleted successfully.')
     } catch (requestError) {
-      setToastMessage(
-        requestError?.message || 'Failed to delete task.',
-      )
+      setToastMessage(workspaceErrorMessage(requestError))
       setToastVisible(true)
     }
   }
@@ -411,6 +457,7 @@ export default function TasksPage() {
                 <TaskCard
                   key={getTaskId(task)}
                   task={task}
+                  canDelete={canDelete}
                   onEdit={openEditDrawer}
                   onDelete={(currentTask) => {
                     setTaskToDelete(currentTask)
@@ -436,6 +483,7 @@ export default function TasksPage() {
           <TaskCard
             key={getTaskId(task)}
             task={task}
+            canDelete={canDelete}
             onEdit={openEditDrawer}
             onDelete={(currentTask) => {
               setTaskToDelete(currentTask)
@@ -509,6 +557,8 @@ export default function TasksPage() {
           onSearchChange={setSearch}
           filter={priorityFilter}
           onFilterChange={setPriorityFilter}
+          assigneeFilter={assigneeFilter}
+          onAssigneeFilterChange={setAssigneeFilter}
           sort={sortBy}
           onSortChange={setSortBy}
           viewMode={viewMode}
@@ -551,6 +601,7 @@ export default function TasksPage() {
           values={formValues}
           errors={formErrors}
           projects={projects}
+          members={members}
           onChange={handleFieldChange}
           onSubmit={handleCreateTask}
           formId="create-task-form"
@@ -587,6 +638,8 @@ export default function TasksPage() {
           values={formValues}
           errors={formErrors}
           projects={projects}
+          members={members}
+          assigneeLocked={editingTask?.status === 'Completed'}
           onChange={handleFieldChange}
           onSubmit={handleEditTask}
           formId="edit-task-form"

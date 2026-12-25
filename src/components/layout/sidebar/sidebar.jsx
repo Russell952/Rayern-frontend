@@ -11,6 +11,7 @@ import {
   Package,
   ChatCircleText,
   Gear,
+  Trash,
   List,
   X,
   SignOut,
@@ -21,6 +22,7 @@ import logo from '/rayern-favicons.webp'
 import { useAuth } from '../../../context/authContext.jsx'
 import FeedbackModal from '../../feedbackModal/feedbackModal.jsx'
 import CookiePreferencesButton from '../../consent/cookiePreferencesButton.jsx'
+import WorkspaceSwitcher from '../workspaceSwitcher/workspaceSwitcher.jsx'
 
 const items = [
   { to: '/dashboard', label: 'Dashboard', Icon: House },
@@ -31,6 +33,7 @@ const items = [
   { to: '/follow-ups', label: 'Follow-ups', Icon: CalendarCheck },
   { to: '/documents', label: 'Documents', Icon: Files },
   { to: '/deliverables', label: 'Deliverables', Icon: Package },
+  { to: '/settings/recycle-bin', label: 'Recycle bin', Icon: Trash },
   { to: '/settings', label: 'Settings', Icon: Gear },
 ]
 
@@ -80,6 +83,8 @@ export default function Sidebar() {
             <p className="eyebrow">Client Workspace</p>
           </div>
         </div>
+
+        <WorkspaceSwitcher />
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
           {items.map(({ to, label, Icon }) => (

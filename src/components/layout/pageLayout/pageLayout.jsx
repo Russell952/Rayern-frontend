@@ -1,5 +1,7 @@
 import Sidebar from '../sidebar/sidebar.jsx'
 import NotificationBell from '../notificationBell/notificationBell.jsx'
+import WorkspaceLifecycleBanner from '../workspaceLifecycleBanner/workspaceLifecycleBanner.jsx'
+import { useWorkspace } from '../../../context/workspaceContext.jsx'
 
 export default function PageLayout({
   children,
@@ -7,6 +9,8 @@ export default function PageLayout({
   subtitle,
   actions,
 }) {
+  const { isReadOnly } = useWorkspace()
+
   return (
     <div className="app-shell">
       <Sidebar />
@@ -28,7 +32,25 @@ export default function PageLayout({
           </div>
         </header>
 
-        {children}
+        <WorkspaceLifecycleBanner />
+
+        {isReadOnly ? (
+          <fieldset
+            disabled
+            aria-label="Read-only workspace"
+            style={{
+              border: 0,
+              margin: 0,
+              padding: 0,
+              minWidth: 0,
+              width: '100%',
+            }}
+          >
+            {children}
+          </fieldset>
+        ) : (
+          children
+        )}
       </main>
     </div>
   )

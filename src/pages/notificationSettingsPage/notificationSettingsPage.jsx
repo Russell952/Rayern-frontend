@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from '@phosphor-icons/react'
 
 import PageLayout from '../../components/layout/pageLayout/pageLayout.jsx'
 import PageSection from '../../components/ui/pageSection/pageSection.jsx'
+import api from '../../api/apiClient.js'
 
 import styles from './notificationSettingsPage.module.css'
 
@@ -85,6 +87,81 @@ const CATEGORY_SECTIONS = [
 ]
 
 export default function NotificationSettingsPage() {
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadPreferences() {
+      try {
+        const response = await api.get('/account/notification-preferences')
+        if (!cancelled) {
+          setPreferences({
+            ...DEFAULT_PREFERENCES,
+            ...(response?.data?.preferences ?? {}),
+          })
+        }
+      } catch (requestError) {
+        if (!cancelled) {
+          setError(
+            requestError?.message || 'Unable to load notification preferences.',
+          )
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadPreferences()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const handleToggle = (name, checked) => {
+    setPreferences((current) => ({ ...current, [name]: checked }))
+    setMessage('')
+  }
+
+  const handleSave = async (event) => {
+    event.preventDefault()
+    if (isSaving) return
+
+    setIsSaving(true)
+    setError('')
+    setMessage('')
+
+    try {
+      const response = await api.patch(
+        '/account/notification-preferences',
+        preferences,
+      )
+      setPreferences({
+        ...DEFAULT_PREFERENCES,
+        ...(response?.data?.preferences ?? preferences),
+      })
+      setMessage('Notification preferences saved to your account.')
+    } catch (requestError) {
+      setError(
+        requestError?.message || 'Unable to save notification preferences.',
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleReset = () => {
+    setPreferences(DEFAULT_PREFERENCES)
+    setMessage('')
+  }
+
   return (
     <PageLayout
       title="Notification Settings"
@@ -100,137 +177,148 @@ export default function NotificationSettingsPage() {
             Back to settings
           </Link>
 
-          <div role="status">
-            <p className={styles.localHint}>
-              Notification preferences are not connected yet.
-              These controls are shown for preview only and
-              cannot be saved.
-            </p>
-          </div>
+          {error ? (
+            <div role="alert">
+              <p className={styles.localHint}>{error}</p>
+            </div>
+          ) : null}
 
-          {CATEGORY_SECTIONS.map(
-            (section) => (
-              <section
-                className={styles.section}
-                key={section.title}
-              >
-                <div
-                  className={
-                    styles.sectionHeader
-                  }
-                >
-                  <div>
-                    <span
+          {message ? (
+            <div role="status">
+              <p className={styles.localHint}>{message}</p>
+            </div>
+          ) : null}
+
+          {isLoading ? (
+            <p className={styles.localHint}>Loading preferences...</p>
+          ) : (
+            <form onSubmit={handleSave}>
+              {CATEGORY_SECTIONS.map(
+                (section) => (
+                  <section
+                    className={styles.section}
+                    key={section.title}
+                  >
+                    <div
                       className={
-                        styles.eyebrow
+                        styles.sectionHeader
                       }
                     >
-                      {section.eyebrow}
-                    </span>
+                      <div>
+                        <span
+                          className={
+                            styles.eyebrow
+                          }
+                        >
+                          {section.eyebrow}
+                        </span>
 
-                    <h2>
-                      {section.title}
-                    </h2>
+                        <h2>
+                          {section.title}
+                        </h2>
 
-                    <p>
-                      {
-                        section.description
-                      }
-                    </p>
-                  </div>
-                </div>
+                        <p>
+                          {
+                            section.description
+                          }
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      className={styles.preferencesList}
+                    >
+                      {section.items.map(
+                        (item) => (
+                          <label
+                            className={
+                              styles.preferenceRow
+                            }
+                            key={item.name}
+                            htmlFor={`preference-${item.name}`}
+                          >
+                            <div
+                              className={
+                                styles.preferenceCopy
+                              }
+                            >
+                              <strong>
+                                {item.label}
+                              </strong>
+
+                              <span>
+                                {
+                                  item.description
+                                }
+                              </span>
+                            </div>
+
+                            <input
+                              id={`preference-${item.name}`}
+                              type="checkbox"
+                              name={item.name}
+                              checked={Boolean(
+                                preferences[item.name],
+                              )}
+                              onChange={(event) =>
+                                handleToggle(
+                                  item.name,
+                                  event.target.checked,
+                                )
+                              }
+                              disabled={isSaving}
+                              className={
+                                styles.toggleInput
+                              }
+                            />
+
+                            <span
+                              className={
+                                styles.toggle
+                              }
+                              aria-hidden="true"
+                            />
+                          </label>
+                        ),
+                      )}
+                    </div>
+                  </section>
+                ),
+              )}
+
+              <section
+                className={styles.section}
+              >
+                <p className={styles.localHint}>
+                  In-app notifications are checked against these preferences
+                  before they are created for you.
+                </p>
 
                 <div
                   className={
-                    styles.preferencesList
+                    styles.formActions
                   }
                 >
-                  {section.items.map(
-                    (item) => (
-                      <label
-                        className={
-                          styles.preferenceRow
-                        }
-                        key={item.name}
-                        htmlFor={`preference-${item.name}`}
-                      >
-                        <div
-                          className={
-                            styles.preferenceCopy
-                          }
-                        >
-                          <strong>
-                            {item.label}
-                          </strong>
+                  <button
+                    className="ghost-btn"
+                    type="button"
+                    onClick={handleReset}
+                    disabled={isSaving}
+                  >
+                    Reset to defaults
+                  </button>
 
-                          <span>
-                            {
-                              item.description
-                            }
-                          </span>
-                        </div>
-
-                        <input
-                          id={`preference-${item.name}`}
-                          type="checkbox"
-                          name={item.name}
-                          defaultChecked={
-                            DEFAULT_PREFERENCES[
-                              item.name
-                            ]
-                          }
-                          disabled
-                          className={
-                            styles.toggleInput
-                          }
-                        />
-
-                        <span
-                          className={
-                            styles.toggle
-                          }
-                          aria-hidden="true"
-                        />
-                      </label>
-                    ),
-                  )}
+                  <button
+                    className="primary-btn"
+                    type="submit"
+                    disabled={isSaving}
+                  >
+                    {isSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
                 </div>
               </section>
-            ),
+            </form>
           )}
-
-          <section
-            className={styles.section}
-          >
-            <p
-              className={styles.localHint}
-            >
-              Notification delivery is not connected yet.
-              Nothing on this page is saved.
-            </p>
-
-            <div
-              className={
-                styles.formActions
-              }
-            >
-              <button
-                className="ghost-btn"
-                type="button"
-                disabled
-              >
-                Reset to defaults
-              </button>
-
-              <button
-                className="primary-btn"
-                type="button"
-                disabled
-              >
-                Save Changes
-              </button>
-            </div>
-          </section>
         </div>
       </PageSection>
     </PageLayout>

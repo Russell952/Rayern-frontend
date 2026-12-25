@@ -42,6 +42,11 @@ const ActionCenterPage = lazy(() => import('./pages/actionCenterPage/actionCente
 const FollowUpsPage = lazy(() => import('./pages/followUpsPage/followUpsPage.jsx'))
 const AccountDeletedPage = lazy(() => import('./pages/accountDeletedPage/accountDeletedPage.jsx'))
 const UnsubscribePage = lazy(() => import('./pages/unsubscribePage/unsubscribePage.jsx'))
+const InvitePage = lazy(() => import('./pages/invitePage/invitePage.jsx'))
+const WorkspacesPage = lazy(() => import('./pages/workspacesPage/workspacesPage.jsx'))
+const MembersPage = lazy(() => import('./pages/membersPage/membersPage.jsx'))
+const RecycleBinPage = lazy(() => import('./pages/recycleBinPage/recycleBinPage.jsx'))
+const WorkspaceDeletePage = lazy(() => import('./pages/workspaceDeletePage/workspaceDeletePage.jsx'))
 
 import HomeRoute from './components/routing/homeRoute/homeRoute.jsx'
 
@@ -113,6 +118,13 @@ function App() {
       <Route
         path="/unsubscribe"
         element={<UnsubscribePage />}
+      />
+
+      {/* Workspace invitation accept. Outside PublicRoute and ProtectedRoute
+          so both signed-out and signed-in visitors can open the link. */}
+      <Route
+        path="/invite"
+        element={<InvitePage />}
       />
 
       {/* Public client review */}
@@ -222,6 +234,26 @@ function App() {
         <Route
           path="/settings/workspace"
           element={<WorkspaceSettingsPage />}
+        />
+
+        <Route
+          path="/settings/members"
+          element={<MembersPage />}
+        />
+
+        <Route
+          path="/settings/workspaces"
+          element={<WorkspacesPage />}
+        />
+
+        <Route
+          path="/settings/recycle-bin"
+          element={<RecycleBinPage />}
+        />
+
+        <Route
+          path="/settings/workspace/delete"
+          element={<WorkspaceDeletePage />}
         />
 
         <Route

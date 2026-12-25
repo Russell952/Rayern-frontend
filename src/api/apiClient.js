@@ -1,5 +1,6 @@
 import {
   USER_KEY,
+  CURRENT_WORKSPACE_KEY,
   SESSION_EXPIRED_EVENT,
   EMAIL_VERIFICATION_REQUIRED_EVENT,
   clearStoredTokens,
@@ -41,6 +42,26 @@ export function clearAccessToken() {
   accessToken = null
 }
 
+export function getCurrentWorkspaceId() {
+  if (typeof localStorage === 'undefined') {
+    return null
+  }
+
+  return localStorage.getItem(CURRENT_WORKSPACE_KEY) || null
+}
+
+export function setCurrentWorkspaceId(workspaceId) {
+  if (typeof localStorage === 'undefined') {
+    return
+  }
+
+  if (workspaceId) {
+    localStorage.setItem(CURRENT_WORKSPACE_KEY, String(workspaceId))
+  } else {
+    localStorage.removeItem(CURRENT_WORKSPACE_KEY)
+  }
+}
+
 export function getAccessToken() {
   return accessToken
 }
@@ -58,6 +79,7 @@ function clearStoredSession() {
 
   if (typeof localStorage !== 'undefined') {
     localStorage.removeItem(USER_KEY)
+    localStorage.removeItem(CURRENT_WORKSPACE_KEY)
   }
 }
 
@@ -159,6 +181,12 @@ async function request(
 
   if (token) {
     headers.Authorization = `Bearer ${token}`
+  }
+
+  const selectedWorkspaceId = getCurrentWorkspaceId()
+
+  if (selectedWorkspaceId && token) {
+    headers['X-Workspace-Id'] = selectedWorkspaceId
   }
 
   // rawBody is an internal marker only — never forwarded to fetch.

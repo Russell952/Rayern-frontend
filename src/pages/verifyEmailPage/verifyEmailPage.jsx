@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from '@phosphor-icons/react'
 
 import api from '../../api/apiClient.js'
@@ -18,7 +18,11 @@ import styles from '../loginPage/loginPage.module.css'
 // stores it.
 export default function VerifyEmailPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { acceptSession } = useAuth()
+  const destination = location.state?.from || '/dashboard'
+  const continuingToInvite =
+    typeof destination === 'string' && destination.startsWith('/invite')
 
   const [searchParams] = useSearchParams()
 
@@ -185,9 +189,11 @@ export default function VerifyEmailPage() {
                 <button
                   className={styles.submitButton}
                   type="button"
-                  onClick={() => navigate('/dashboard', { replace: true })}
+                  onClick={() => navigate(destination, { replace: true })}
                 >
-                  Continue to Rayern
+                  {continuingToInvite
+                    ? 'Continue to invitation'
+                    : 'Continue to Rayern'}
                 </button>
               </>
             )}
@@ -245,6 +251,18 @@ export default function VerifyEmailPage() {
                     {isResending ? 'Sending…' : 'Resend verification email'}
                   </button>
                 </form>
+
+                {location.state?.from ? (
+                  <button
+                    className={styles.submitButton}
+                    type="button"
+                    onClick={() => navigate(destination, { replace: true })}
+                  >
+                    {continuingToInvite
+                      ? 'Continue to your invitation'
+                      : 'Continue to Rayern'}
+                  </button>
+                ) : null}
               </>
             )}
 

@@ -14,6 +14,7 @@ import api, {
 
 import {
   USER_KEY,
+  CURRENT_WORKSPACE_KEY,
   SESSION_EXPIRED_EVENT,
   clearStoredTokens,
 } from '../utils/sessionKeys.js'
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
 
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(USER_KEY)
+      localStorage.removeItem(CURRENT_WORKSPACE_KEY)
     }
   }
 

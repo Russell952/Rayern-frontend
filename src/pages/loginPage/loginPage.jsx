@@ -317,7 +317,14 @@ export default function LoginPage() {
                 Don't have a Rayern account?
               </span>
 
-              <Link to="/signup">
+              <Link
+                to="/signup"
+                state={
+                  location.state?.from
+                    ? { from: location.state.from }
+                    : undefined
+                }
+              >
                 Create one
               </Link>
             </div>

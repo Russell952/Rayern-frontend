@@ -12,6 +12,20 @@ const statusClass = {
   Todo: 'todo',
   'In Progress': 'inprogress',
   Completed: 'completed',
+  Cancelled: 'cancelled',
+}
+
+function assigneeName(task) {
+  if (!task.assignee) return 'Unassigned'
+  if (typeof task.assignee === 'string') return 'Assigned'
+  return (
+    [task.assignee.firstName, task.assignee.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim() ||
+    task.assignee.email ||
+    'Assigned'
+  )
 }
 
 function getTaskId(task) {
@@ -20,12 +34,14 @@ function getTaskId(task) {
 
 export default function TaskCard({
   task,
+  canDelete = true,
   onEdit,
   onDelete,
   onDragStart,
   onDragOver,
 }) {
   const taskId = getTaskId(task)
+  const progress = task.subtaskProgress || { total: 0, completed: 0 }
 
   return (
     <article
@@ -73,6 +89,14 @@ export default function TaskCard({
             ? `Due ${String(task.dueDate).slice(0, 10)}`
             : 'No due date'}
         </span>
+
+        <span>Assignee: {assigneeName(task)}</span>
+
+        <span>
+          {progress.total > 0
+            ? `Subtasks: ${progress.completed}/${progress.total} completed`
+            : `Status: ${task.status}`}
+        </span>
       </div>
 
       <div className={styles.actions}>
@@ -84,13 +108,15 @@ export default function TaskCard({
           Edit
         </button>
 
-        <button
-          className="ghost-btn"
-          type="button"
-          onClick={() => onDelete(task)}
-        >
-          Delete
-        </button>
+        {canDelete ? (
+          <button
+            className="ghost-btn"
+            type="button"
+            onClick={() => onDelete(task)}
+          >
+            Delete
+          </button>
+        ) : null}
       </div>
     </article>
   )

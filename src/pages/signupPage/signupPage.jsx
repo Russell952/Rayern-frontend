@@ -609,7 +609,14 @@ export default function SignupPage() {
                 Already have a Rayern account?
               </span>
 
-              <Link to="/login">
+              <Link
+                to="/login"
+                state={
+                  location.state?.from
+                    ? { from: location.state.from }
+                    : undefined
+                }
+              >
                 Sign in
               </Link>
             </div>

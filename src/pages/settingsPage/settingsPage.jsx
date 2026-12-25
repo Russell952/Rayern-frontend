@@ -5,6 +5,7 @@ import PageLayout from '../../components/layout/pageLayout/pageLayout.jsx'
 import PageSection from '../../components/ui/pageSection/pageSection.jsx'
 import Modal from '../../components/ui/modal/modal.jsx'
 import { useAuth } from '../../context/authContext.jsx'
+import { useWorkspace } from '../../context/workspaceContext.jsx'
 import api from '../../api/apiClient.js'
 import {
   clearAccountBrowserData,
@@ -25,6 +26,31 @@ const settingsSections = [
         description: 'Organisation name, branding, and general information.',
         icon: '▦',
         to: '/settings/workspace',
+        roles: ['owner', 'admin'],
+      },
+      {
+        id: 'members',
+        title: 'Members & invitations',
+        description: 'Manage workspace members, invitations, and ownership.',
+        icon: '♙',
+        to: '/settings/members',
+        roles: ['owner', 'admin', 'member'],
+      },
+      {
+        id: 'workspaces',
+        title: 'Workspaces',
+        description: 'Switch workspaces, choose the active workspace, or create a new workspace.',
+        icon: '▤',
+        to: '/settings/workspaces',
+        roles: ['owner', 'admin', 'member'],
+      },
+      {
+        id: 'recycle-bin',
+        title: 'Recycle bin',
+        description: 'Restore removed records or delete them permanently. Kept for 30 days.',
+        icon: '♻',
+        to: '/settings/recycle-bin',
+        roles: ['owner', 'admin', 'member'],
       },
       {
         id: 'profile',
@@ -32,6 +58,7 @@ const settingsSections = [
         description: 'Manage your personal information and account details.',
         icon: '◉',
         to: '/settings/profile',
+        roles: ['owner', 'admin', 'member'],
       },
     ],
   },
@@ -45,6 +72,7 @@ const settingsSections = [
         description: 'Choose which activity and client updates you receive.',
         icon: '◌',
         to: '/settings/notifications',
+        roles: ['owner', 'admin', 'member'],
       },
     ],
   },
@@ -58,6 +86,8 @@ const settingsSections = [
         description: 'Manage your plan, payment method, invoices, and usage.',
         icon: '$',
         to: '/settings/billing',
+        roles: ['owner', 'admin', 'member'],
+        requiresBilling: true,
       },
     ],
   },
@@ -66,6 +96,17 @@ const settingsSections = [
 export default function SettingsPage() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const { currentRole, currentWorkspace } = useWorkspace()
+  const canManageBilling = Boolean(currentWorkspace?.canManageBilling)
+  const visibleSections = settingsSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (item.requiresBilling && !canManageBilling) return false
+        return !item.roles || item.roles.includes(currentRole)
+      }),
+    }))
+    .filter((section) => section.items.length > 0)
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [typedEmail, setTypedEmail] = useState('')
@@ -157,7 +198,7 @@ export default function SettingsPage() {
           </section>
 
           <div className={styles.sections}>
-            {settingsSections.map((section) => (
+            {visibleSections.map((section) => (
               <section
                 className={styles.section}
                 key={section.title}

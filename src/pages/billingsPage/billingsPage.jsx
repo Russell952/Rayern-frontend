@@ -102,6 +102,7 @@ export default function BillingSettingsPage() {
   const [toast, setToast] = useState('')
   const [supportCode, setSupportCode] = useState('')
   const [redeemLoading, setRedeemLoading] = useState(false)
+  const [autoRenewConsent, setAutoRenewConsent] = useState(false)
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -217,15 +218,24 @@ export default function BillingSettingsPage() {
     subscription?.billingInterval === billingInterval &&
     hasPaidSubscription
 
+  // Reset the recurring consent whenever the modal opens with a new plan
+  // or the billing interval changes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets consent when plan/interval changes; existing behaviour
+    setAutoRenewConsent(false)
+  }, [selectedPlanId, billingInterval])
+
   const openPlanModal = (plan) => {
     if (!billing || isLoading) return
 
+    setAutoRenewConsent(false)
     setSelectedPlanId(plan.id)
   }
 
   const closePlanModal = () => {
     setSelectedPlanId(null)
     setCheckoutLoading(false)
+    setAutoRenewConsent(false)
   }
 
   const startCheckout = async () => {
@@ -237,6 +247,8 @@ export default function BillingSettingsPage() {
       const response = await api.post('/billing/initialize', {
         plan: selectedPlan.id,
         billingInterval,
+        autoRenew: Boolean(autoRenewConsent),
+        recurringConsent: Boolean(autoRenewConsent),
       })
 
       const authorizationUrl = response?.data?.authorizationUrl
@@ -535,6 +547,14 @@ export default function BillingSettingsPage() {
                     )}
                 </div>
               </section>
+
+              {subscription?.status === 'expired' &&
+                currentPlanId === 'starter' && (
+                  <div className={styles.verifyBanner} role="status">
+                    Your previous subscription has ended. Choose a plan below
+                    to start a new subscription.
+                  </div>
+                )}
 
               <section className={styles.section}>
                 <div className={styles.sectionHeader}>
@@ -1003,7 +1023,7 @@ export default function BillingSettingsPage() {
               <button
                 className="primary-btn"
                 type="button"
-                disabled={checkoutLoading}
+                disabled={checkoutLoading || !autoRenewConsent}
                 onClick={startCheckout}
               >
                 {checkoutLoading
@@ -1110,6 +1130,42 @@ export default function BillingSettingsPage() {
                 </p>
               )}
 
+              <div className={styles.consentBlock}>
+                <label className={styles.consentLabel}>
+                  <input
+                    type="checkbox"
+                    checked={autoRenewConsent}
+                    disabled={checkoutLoading}
+                    onChange={(event) =>
+                      setAutoRenewConsent(event.target.checked)
+                    }
+                  />
+
+                  <span>
+                    I agree to a recurring subscription. Rayern
+                    will charge{' '}
+                    {selectedPresentation
+                      ? `${formatMoney(
+                          selectedPresentation.mode === 'monthly'
+                            ? selectedPresentation.price
+                            : selectedPresentation.total,
+                          selectedPresentation.currency,
+                        )}`
+                      : ''}{' '}
+                    every{' '}
+                    {billingInterval === 'annual' ? 'year' : 'month'}{' '}
+                    automatically until I cancel.
+                  </span>
+                </label>
+
+                <small className={styles.consentHint}>
+                  Tick the box to continue. Cancel anytime in
+                  Billing; cancellation stops future Paystack
+                  charges and access continues to the end of
+                  the current paid period.
+                </small>
+              </div>
+
               <p>
                 You'll be redirected to Paystack to pay
                 securely. Your plan updates automatically
@@ -1161,7 +1217,7 @@ export default function BillingSettingsPage() {
               Your{' '}
               <strong>
                 {currentPlanData?.name ?? currentPlanId}
-              </strong>{' '}
+              </strong>
               plan stays fully active until{' '}
               <strong>
                 {formatDate(subscription?.currentPeriodEnd)}

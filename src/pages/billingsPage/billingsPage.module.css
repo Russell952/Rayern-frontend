@@ -773,6 +773,47 @@
 }
 
 /* --------------------------------------------------
+   Recurring consent (added)
+-------------------------------------------------- */
+
+.consentBlock {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted, #f8fafc);
+}
+
+.consentLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.consentLabel input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--primary, #4f46e5);
+}
+
+.consentLabel strong {
+  color: var(--text-primary);
+}
+
+.consentHint {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------
    Responsive
 -------------------------------------------------- */
 
@@ -899,6 +940,10 @@
 
   .confirmPlan > div {
     padding: 13px 14px;
+  }
+
+  .consentLabel {
+    font-size: 0.82rem;
   }
 }
 

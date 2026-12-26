@@ -77,13 +77,7 @@ const MESSAGES = {
   SUPPORT_CODE_WRONG_ACCOUNT:
     'This support code belongs to a different account.',
   SUPPORT_CODE_ALREADY_USED: 'This support code has already been used.',
-  SUPPORT_CODE_IN_USE:
-    'This support code is already in use by another checkout. Try again shortly.',
-  SUPPORT_CODE_EXPIRED: 'This support code has expired.',
   SUPPORT_CODE_REQUIRED: 'Enter a support code.',
-  CUSTOM_PLAN_REQUEST_PENDING:
-    'You already have a custom plan request waiting for review.',
-  CUSTOM_PLAN_REQUEST_NOT_FOUND: 'Custom plan request not found.',
   INVALID_SUPPORT_CODE_PLAN:
     'Choose Pro, Business or Premium as the base plan for a support code.',
   INVALID_SUPPORT_CODE_AMOUNT:

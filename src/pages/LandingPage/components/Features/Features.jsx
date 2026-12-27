@@ -4,7 +4,6 @@ import {
   Kanban,
   CheckSquare,
   Package,
-  CalendarBlank,
   Files,
   Bell,
 } from '@phosphor-icons/react'
@@ -36,11 +35,6 @@ const features = [
     Icon: Package,
     title: 'Deliverables',
     text: 'Move work through review and approval before it ever reaches your client.',
-  },
-  {
-    Icon: CalendarBlank,
-    title: 'Meetings',
-    text: 'Schedule client meetings and keep them connected to the work they belong to.',
   },
   {
     Icon: Files,

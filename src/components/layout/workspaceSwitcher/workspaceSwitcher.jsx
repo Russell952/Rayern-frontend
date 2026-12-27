@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react'
 
 import { useWorkspace } from '../../../context/workspaceContext.jsx'
+import { useFeatureFlags } from '../../../context/featureFlagContext.jsx'
 import Modal from '../../ui/modal/modal.jsx'
 import {
   isWorkspaceLimitError,
@@ -28,6 +29,7 @@ export default function WorkspaceSwitcher() {
     createWorkspace,
     openWorkspace,
   } = useWorkspace()
+  const { isEnabled } = useFeatureFlags()
 
   const [isOpen, setIsOpen] = useState(false)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -160,6 +162,7 @@ export default function WorkspaceSwitcher() {
               })}
             </div>
 
+            {isEnabled('workspaces') ? (
             <div className={styles.menuFooter}>
               <button
                 type="button"
@@ -177,6 +180,7 @@ export default function WorkspaceSwitcher() {
                 Manage workspaces
               </Link>
             </div>
+            ) : null}
           </div>
         </>
       ) : null}

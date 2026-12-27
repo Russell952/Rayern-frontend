@@ -100,8 +100,6 @@ export default function BillingSettingsPage() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
   const [cancelLoading, setCancelLoading] = useState(false)
   const [toast, setToast] = useState('')
-  const [supportCode, setSupportCode] = useState('')
-  const [redeemLoading, setRedeemLoading] = useState(false)
   const [autoRenewConsent, setAutoRenewConsent] = useState(false)
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -188,7 +186,7 @@ export default function BillingSettingsPage() {
 
   const plans = billing?.plans ?? []
   const subscription = billing?.subscription ?? null
-  const currentPlanId = subscription?.plan ?? 'starter'
+  const currentPlanId = billing?.currentPlan?.id ?? subscription?.plan ?? 'starter'
   const currentPlanData =
     plans.find((plan) => plan.id === currentPlanId) ?? null
 
@@ -300,29 +298,6 @@ export default function BillingSettingsPage() {
         requestError.message ||
           'Cancellation failed. Please try again shortly.',
       )
-    }
-  }
-
-  const handleRedeemSupportCode = async (event) => {
-    event.preventDefault()
-    const trimmed = supportCode.trim()
-
-    if (!trimmed || redeemLoading) return
-
-    setRedeemLoading(true)
-
-    try {
-      const response = await api.post('/billing/redeem-code', { code: trimmed })
-
-      if (response?.data?.billing) {
-        setBilling(response.data.billing)
-      }
-      setSupportCode('')
-      setToast(response?.data?.message || 'Your support plan is now active.')
-    } catch (requestError) {
-      setToast(requestError.message || 'This support code could not be applied.')
-    } finally {
-      setRedeemLoading(false)
     }
   }
 
@@ -560,49 +535,6 @@ export default function BillingSettingsPage() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <span className={styles.eyebrow}>
-                      Support plan
-                    </span>
-
-                    <h2>Redeem a support code</h2>
-
-                    <p>
-                      Enter the single-use code issued for this account. The
-                      code sets your repeating custom monthly plan and
-                      capacity.
-                    </p>
-                  </div>
-                </div>
-
-                <form
-                  className={styles.redeemForm}
-                  onSubmit={handleRedeemSupportCode}
-                >
-                  <label htmlFor="support-code">Support code</label>
-                  <div className={styles.redeemRow}>
-                    <input
-                      id="support-code"
-                      name="supportCode"
-                      value={supportCode}
-                      onChange={(event) => setSupportCode(event.target.value)}
-                      placeholder="RAY-SUP-XXXX-XXXX-XXXX"
-                      autoComplete="off"
-                      disabled={redeemLoading}
-                    />
-                    <button
-                      className="primary-btn"
-                      type="submit"
-                      disabled={redeemLoading || !supportCode.trim()}
-                    >
-                      {redeemLoading ? 'Applying…' : 'Redeem code'}
-                    </button>
-                  </div>
-                </form>
-              </section>
-
-              <section className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <div>
-                    <span className={styles.eyebrow}>
                       Plans
                     </span>
 
@@ -625,7 +557,7 @@ export default function BillingSettingsPage() {
                       <button
                         key={option.id}
                         type="button"
-                        className={`${
+                        className={`${ 
                           billingInterval === option.id
                             ? styles.intervalOptionActive
                             : styles.intervalOption

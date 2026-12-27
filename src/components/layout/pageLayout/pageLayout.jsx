@@ -2,6 +2,7 @@ import Sidebar from '../sidebar/sidebar.jsx'
 import NotificationBell from '../notificationBell/notificationBell.jsx'
 import WorkspaceLifecycleBanner from '../workspaceLifecycleBanner/workspaceLifecycleBanner.jsx'
 import { useWorkspace } from '../../../context/workspaceContext.jsx'
+import { useFeatureFlags } from '../../../context/featureFlagContext.jsx'
 
 export default function PageLayout({
   children,
@@ -10,6 +11,7 @@ export default function PageLayout({
   actions,
 }) {
   const { isReadOnly } = useWorkspace()
+  const { isEnabled } = useFeatureFlags()
 
   return (
     <div className="app-shell">
@@ -26,7 +28,7 @@ export default function PageLayout({
           </div>
 
           <div className="topbar-actions">
-            <NotificationBell />
+            {isEnabled('notifications') ? <NotificationBell /> : null}
 
             {actions}
           </div>

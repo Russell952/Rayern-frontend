@@ -5,6 +5,7 @@ import PageLayout from '../../components/layout/pageLayout/pageLayout.jsx'
 import PageSection from '../../components/ui/pageSection/pageSection.jsx'
 import Modal from '../../components/ui/modal/modal.jsx'
 import { useAuth } from '../../context/authContext.jsx'
+import { useFeatureFlags } from '../../context/featureFlagContext.jsx'
 import api from '../../api/apiClient.js'
 import {
   clearAccountBrowserData,
@@ -32,6 +33,7 @@ const settingsSections = [
         description: 'Manage workspace members, invitations, and ownership.',
         icon: '♙',
         to: '/settings/members',
+        feature: 'teams',
       },
       {
         id: 'workspaces',
@@ -39,6 +41,7 @@ const settingsSections = [
         description: 'Switch workspaces, choose the active workspace, or create a new workspace.',
         icon: '▤',
         to: '/settings/workspaces',
+        feature: 'workspaces',
       },
       {
         id: 'recycle-bin',
@@ -46,6 +49,7 @@ const settingsSections = [
         description: 'Restore removed records or delete them permanently. Kept for 30 days.',
         icon: '♻',
         to: '/settings/recycle-bin',
+        feature: 'recyclebin',
       },
       {
         id: 'profile',
@@ -66,6 +70,7 @@ const settingsSections = [
         description: 'Choose which activity and client updates you receive.',
         icon: '◌',
         to: '/settings/notifications',
+        feature: 'notifications',
       },
     ],
   },
@@ -79,6 +84,7 @@ const settingsSections = [
         description: 'Manage your plan, payment method, invoices, and usage.',
         icon: '$',
         to: '/settings/billing',
+        feature: 'billing',
       },
     ],
   },
@@ -87,6 +93,16 @@ const settingsSections = [
 export default function SettingsPage() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const { isEnabled } = useFeatureFlags()
+
+  const visibleSections = settingsSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) => !item.feature || isEnabled(item.feature),
+      ),
+    }))
+    .filter((section) => section.items.length > 0)
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [typedEmail, setTypedEmail] = useState('')
@@ -178,7 +194,7 @@ export default function SettingsPage() {
           </section>
 
           <div className={styles.sections}>
-            {settingsSections.map((section) => (
+            {visibleSections.map((section) => (
               <section
                 className={styles.section}
                 key={section.title}

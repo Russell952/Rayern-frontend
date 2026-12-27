@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import './app.css'
 
@@ -42,7 +42,6 @@ const AdminWaitlistPage = lazy(() => import('./pages/adminWaitlistPage/adminWait
 const ActionCenterPage = lazy(() => import('./pages/actionCenterPage/actionCenterPage.jsx'))
 const FollowUpsPage = lazy(() => import('./pages/followUpsPage/followUpsPage.jsx'))
 const AccountDeletedPage = lazy(() => import('./pages/accountDeletedPage/accountDeletedPage.jsx'))
-const FeatureDisabledPage = lazy(() => import('./pages/featureDisabledPage/featureDisabledPage.jsx'))
 const UnsubscribePage = lazy(() => import('./pages/unsubscribePage/unsubscribePage.jsx'))
 const InvitePage = lazy(() => import('./pages/invitePage/invitePage.jsx'))
 const WorkspacesPage = lazy(() => import('./pages/workspacesPage/workspacesPage.jsx'))
@@ -56,7 +55,7 @@ function FeatureRoute({ feature, children }) {
   const { isEnabled } = useFeatureFlags()
 
   if (!isEnabled(feature)) {
-    return <FeatureDisabledPage />
+    return <Navigate to="/dashboard" replace />
   }
 
   return children

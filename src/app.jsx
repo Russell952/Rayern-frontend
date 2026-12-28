@@ -43,6 +43,7 @@ const ActionCenterPage = lazy(() => import('./pages/actionCenterPage/actionCente
 const FollowUpsPage = lazy(() => import('./pages/followUpsPage/followUpsPage.jsx'))
 const AccountDeletedPage = lazy(() => import('./pages/accountDeletedPage/accountDeletedPage.jsx'))
 const UnsubscribePage = lazy(() => import('./pages/unsubscribePage/unsubscribePage.jsx'))
+const TermsPage = lazy(() => import('./pages/termsPage/termsPage.jsx'))
 const InvitePage = lazy(() => import('./pages/invitePage/invitePage.jsx'))
 const WorkspacesPage = lazy(() => import('./pages/workspacesPage/workspacesPage.jsx'))
 const MembersPage = lazy(() => import('./pages/membersPage/membersPage.jsx'))
@@ -129,6 +130,12 @@ function App() {
       <Route
         path="/unsubscribe"
         element={<UnsubscribePage />}
+      />
+
+      {/* Public Terms of Service page. Available signed in or signed out. */}
+      <Route
+        path="/terms"
+        element={<TermsPage />}
       />
 
       {/* Workspace invitation accept. Outside PublicRoute and ProtectedRoute

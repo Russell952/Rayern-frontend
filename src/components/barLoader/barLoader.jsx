@@ -11,7 +11,7 @@ export default function BarLoader() {
           className={styles.bar}
           style={{
             backgroundColor: color,
-            animationDelay: `${index * 0.1}s`,
+            animationDelay: `${(index % 2) * 0.55}s`,
           }}
         />
       ))}

@@ -10,13 +10,7 @@ export default function ProtectedRoute() {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'grid',
-          placeItems: 'center',
-        }}
-      >
+      <div className="route-loading">
         <BarLoader />
         Loading Rayern...
       </div>

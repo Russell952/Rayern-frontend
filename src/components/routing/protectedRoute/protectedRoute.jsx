@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useAuth } from '../../../context/authContext.jsx'
 import EmailVerificationModal from '../../emailVerificationModal/emailVerificationModal.jsx'
+import BarLoader from '../../barLoader/barLoader.jsx'
 
 export default function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -16,6 +17,7 @@ export default function ProtectedRoute() {
           placeItems: 'center',
         }}
       >
+        <BarLoader />
         Loading Rayern...
       </div>
     )

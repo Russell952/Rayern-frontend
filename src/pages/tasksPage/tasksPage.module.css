@@ -51,7 +51,7 @@
   border-radius: 999px;
   background: linear-gradient(90deg, #e2e8f0, #f8fafc, #e2e8f0);
   background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
+  animation: shimmer 1.6s ease-in-out infinite;
 }
 
 .loadingLineWide {

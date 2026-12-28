@@ -85,7 +85,7 @@ const MESSAGES = {
     'You already have a custom plan request waiting for review.',
   CUSTOM_PLAN_REQUEST_NOT_FOUND: 'Custom plan request not found.',
   INVALID_SUPPORT_CODE_PLAN:
-    'Choose Pro, Business or Premium as the base plan for a support code.',
+    'Support codes and custom plans are only available on the Premium plan.',
   INVALID_SUPPORT_CODE_AMOUNT:
     'The custom monthly total must be at least the base plan monthly price.',
   INVALID_SUPPORT_CODE_LIMITS:

@@ -16,6 +16,12 @@ const accountLinks = [
   { to: '/dashboard', label: 'Open workspace' },
 ]
 
+const legalLinks = [
+  { to: '/terms', label: 'Terms of Service' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/refund', label: 'Refund Policy' },
+]
+
 export default function Footer() {
   return (
     <footer className={styles.footer}>
@@ -69,6 +75,22 @@ export default function Footer() {
               </h3>
 
               {accountLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={styles.link}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className={styles.linkCol}>
+              <h3 className={styles.colTitle}>
+                Legal
+              </h3>
+
+              {legalLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}

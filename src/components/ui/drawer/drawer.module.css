@@ -20,7 +20,7 @@
   box-shadow: var(--shadow-soft);
   display: grid;
   grid-template-rows: auto 1fr auto;
-  animation: slide-in 200ms ease-out;
+  animation: drawerEnter var(--motion-duration-drawer) var(--motion-ease-enter);
 }
 
 .header {
@@ -66,13 +66,19 @@
   gap: 12px;
 }
 
-@keyframes slide-in {
+@keyframes drawerEnter {
   from {
-    transform: translateX(18px);
+    transform: translateX(100%);
     opacity: 0;
   }
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
   }
 }

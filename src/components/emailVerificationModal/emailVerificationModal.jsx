@@ -5,6 +5,7 @@ import api from '../../api/apiClient.js'
 import Modal from '../ui/modal/modal.jsx'
 import {
   emailVerificationDaysLeft,
+  consumeEmailVerificationLoginPrompt,
 } from '../../utils/emailVerification.js'
 import { EMAIL_VERIFICATION_REQUIRED_EVENT } from '../../utils/sessionKeys.js'
 
@@ -21,6 +22,61 @@ export default function EmailVerificationModal() {
   const [error, setError] = useState('')
   const [verificationRequired, setVerificationRequired] =
     useState(false)
+  const [claim, setClaim] = useState(null)
+
+  const userId = user?.id
+  const emailVerified = user?.emailVerified
+  const localDaysLeft =
+    user && user.emailVerified !== true
+      ? Number.isInteger(user.emailVerificationDaysLeft)
+        ? user.emailVerificationDaysLeft
+        : emailVerificationDaysLeft(user.createdAt)
+      : null
+
+  // The server decides whether this open should show the reminder and
+  // records the show on the account, so a refresh or another device
+  // keeps the same spacing. Login prompts once per day; page open
+  // prompts at most once every 3 days during days 0 to 24, and on
+  // every open from day 25 onward.
+  useEffect(() => {
+    if (!userId || emailVerified === true) {
+      return undefined
+    }
+
+    let cancelled = false
+    const source = consumeEmailVerificationLoginPrompt()
+      ? 'login'
+      : 'open'
+
+    api
+      .post('/auth/verification-reminder', { source })
+      .then((response) => {
+        if (cancelled) return
+
+        const data = response?.data || {}
+
+        setClaim({
+          userId,
+          show: data.show === true,
+          daysLeft: Number.isInteger(data.daysLeft)
+            ? data.daysLeft
+            : null,
+        })
+      })
+      .catch(() => {
+        if (cancelled) return
+
+        setClaim({
+          userId,
+          show: localDaysLeft !== null && localDaysLeft <= 5,
+          daysLeft: localDaysLeft,
+        })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId, emailVerified, localDaysLeft])
 
   // A 403 from the API means the grace period is over even if this
   // device's copy of the profile is stale: lock the modal at once.
@@ -46,14 +102,13 @@ export default function EmailVerificationModal() {
     return null
   }
 
-  const serverDaysLeft = user.emailVerificationDaysLeft
-
-  const daysLeft = Number.isInteger(serverDaysLeft)
-    ? serverDaysLeft
-    : emailVerificationDaysLeft(user.createdAt)
+  const activeClaim = claim?.userId === userId ? claim : null
+  const daysLeft = Number.isInteger(activeClaim?.daysLeft)
+    ? activeClaim.daysLeft
+    : localDaysLeft
 
   const isLocked = verificationRequired || daysLeft === 0
-  const open = isLocked || !isDismissed
+  const open = isLocked || (activeClaim?.show === true && !isDismissed)
 
   const handleVerify = async () => {
     if (isSending) {

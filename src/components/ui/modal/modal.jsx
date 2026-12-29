@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './modal.module.css'
 
 const FOCUSABLE_SELECTOR = [
@@ -20,10 +20,34 @@ export default function Modal({
 }) {
   const dialogRef = useRef(null)
   const onCloseRef = useRef(onClose)
+  const [mounted, setMounted] = useState(open)
+  const [closing, setClosing] = useState(false)
 
   useEffect(() => {
     onCloseRef.current = onClose
   }, [onClose])
+
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMounted(true)
+      setClosing(false)
+      return undefined
+    }
+
+    if (!mounted) {
+      return undefined
+    }
+
+    setClosing(true)
+    const timer = window.setTimeout(() => {
+      setMounted(false)
+      setClosing(false)
+    }, 160)
+
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   useEffect(() => {
     if (!open) {
@@ -109,7 +133,7 @@ export default function Modal({
     }
   }, [open])
 
-  if (!open) {
+  if (!mounted) {
     return null
   }
 
@@ -124,7 +148,7 @@ export default function Modal({
     >
       <div
         ref={dialogRef}
-        className={styles.modal}
+        className={`${styles.modal} ${closing ? styles.modalClosing : ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"

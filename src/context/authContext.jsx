@@ -19,6 +19,7 @@ import {
   clearStoredTokens,
 } from '../utils/sessionKeys.js'
 import { getRegistrationVisitorId } from '../utils/visitorMeasurement.js'
+import { markEmailVerificationLoginPrompt } from '../utils/emailVerification.js'
 
 const AuthContext = createContext(null)
 
@@ -169,6 +170,8 @@ export function AuthProvider({ children }) {
       user: result.user || null,
       workspace: result.workspace || null,
     })
+
+    markEmailVerificationLoginPrompt()
 
     return {
       user: result.user || null,

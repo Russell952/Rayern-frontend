@@ -1,4 +1,18 @@
 :root {
+  --motion-duration-feedback: 120ms;
+  --motion-duration-menu: 160ms;
+  --motion-duration-modal: 220ms;
+  --motion-duration-drawer: 240ms;
+  --motion-duration-toast: 180ms;
+  --motion-duration-list: 200ms;
+  --motion-duration-page: 200ms;
+  --motion-duration-press: 100ms;
+  --motion-duration-reduced: 100ms;
+
+  --motion-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+
   font-family: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;

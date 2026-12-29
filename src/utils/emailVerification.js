@@ -3,6 +3,21 @@
 // rule, not a deployment value. Must match the server.
 export const EMAIL_VERIFICATION_GRACE_DAYS = 30
 
+// The page-open reminder is spaced out during the grace period. A login
+// prompt may still appear once per day. Both markers live on the account
+// on the server, so a refresh or another device cannot reset them.
+let loginPromptPending = false
+
+export function markEmailVerificationLoginPrompt() {
+  loginPromptPending = true
+}
+
+export function consumeEmailVerificationLoginPrompt() {
+  const pending = loginPromptPending
+  loginPromptPending = false
+  return pending
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**

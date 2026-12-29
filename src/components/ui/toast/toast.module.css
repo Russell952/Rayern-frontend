@@ -14,6 +14,24 @@
      matching the previous toast-over-modal
      ordering (60 over 40). */
   z-index: 1500;
+  animation: toastEnter var(--motion-duration-toast) var(--motion-ease-enter);
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
 }
 
 .toast strong {

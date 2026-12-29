@@ -20,20 +20,21 @@ import {
 import logo from '/rayern-favicons.webp'
 
 import { useAuth } from '../../../context/authContext.jsx'
+import { useFeatureFlags } from '../../../context/featureFlagContext.jsx'
 import FeedbackModal from '../../feedbackModal/feedbackModal.jsx'
 import CookiePreferencesButton from '../../consent/cookiePreferencesButton.jsx'
 import WorkspaceSwitcher from '../workspaceSwitcher/workspaceSwitcher.jsx'
 
 const items = [
   { to: '/dashboard', label: 'Dashboard', Icon: House },
-  { to: '/clients', label: 'Clients', Icon: Users },
-  { to: '/leads', label: 'Leads', Icon: Handshake },
-  { to: '/projects', label: 'Projects', Icon: Kanban },
-  { to: '/tasks', label: 'Tasks', Icon: CheckSquare },
-  { to: '/follow-ups', label: 'Follow-ups', Icon: CalendarCheck },
-  { to: '/documents', label: 'Documents', Icon: Files },
-  { to: '/deliverables', label: 'Deliverables', Icon: Package },
-  { to: '/settings/recycle-bin', label: 'Recycle bin', Icon: Trash },
+  { to: '/clients', label: 'Clients', Icon: Users, feature: 'clients' },
+  { to: '/leads', label: 'Leads', Icon: Handshake, feature: 'leads' },
+  { to: '/projects', label: 'Projects', Icon: Kanban, feature: 'projects' },
+  { to: '/tasks', label: 'Tasks', Icon: CheckSquare, feature: 'tasks' },
+  { to: '/follow-ups', label: 'Follow-ups', Icon: CalendarCheck, feature: 'followups' },
+  { to: '/documents', label: 'Documents', Icon: Files, feature: 'documents' },
+  { to: '/deliverables', label: 'Deliverables', Icon: Package, feature: 'deliverables' },
+  { to: '/settings/recycle-bin', label: 'Recycle bin', Icon: Trash, feature: 'recyclebin' },
   { to: '/settings', label: 'Settings', Icon: Gear },
 ]
 
@@ -45,6 +46,7 @@ export default function Sidebar() {
   const navigate = useNavigate()
 
   const { logout } = useAuth()
+  const { isEnabled } = useFeatureFlags()
 
   const closeSidebar = () => setIsOpen(false)
 
@@ -87,7 +89,7 @@ export default function Sidebar() {
         <WorkspaceSwitcher />
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
-          {items.map(({ to, label, Icon }) => (
+          {items.filter(({ feature }) => !feature || isEnabled(feature)).map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -107,6 +109,7 @@ export default function Sidebar() {
             </NavLink>
           ))}
 
+          {isEnabled('feedback') ? (
           <button
             type="button"
             className="sidebar-nav-link"
@@ -118,6 +121,7 @@ export default function Sidebar() {
             <ChatCircleText className="sidebar-nav-icon" weight="regular" />
             Feedback
           </button>
+          ) : null}
         </nav>
 
         <div className="sidebar-footer">

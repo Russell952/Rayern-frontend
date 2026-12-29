@@ -57,6 +57,10 @@ export default function MembersPage() {
   const canTransfer = canTransferOwnership(currentRole)
 
   const [members, setMembers] = useState([])
+  const [seatLimit, setSeatLimit] = useState(null)
+  const [overSeatLimit, setOverSeatLimit] = useState(false)
+  const [seatGraceEndsAt, setSeatGraceEndsAt] = useState(null)
+  const [removedMembers, setRemovedMembers] = useState([])
   const [invitations, setInvitations] = useState([])
   const [transfer, setTransfer] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -81,6 +85,16 @@ export default function MembersPage() {
       const membersResponse = await api.get('/workspace/members')
       const nextMembers = membersResponse?.data?.members ?? []
       setMembers(nextMembers)
+      setSeatLimit(
+        membersResponse?.data?.seatLimit ?? null,
+      )
+      setOverSeatLimit(
+        Boolean(membersResponse?.data?.overLimit) ||
+          (membersResponse?.data?.seatLimit != null &&
+            nextMembers.length > membersResponse.data.seatLimit),
+      )
+      setSeatGraceEndsAt(membersResponse?.data?.seatGraceEndsAt ?? null)
+      setRemovedMembers(membersResponse?.data?.removedMembers ?? [])
 
       if (canInvite) {
         const invitationsResponse = await api.get('/workspace/invitations')
@@ -647,6 +661,58 @@ export default function MembersPage() {
             </div>
           </section>
 
+          {overSeatLimit ? (
+            <div className={styles.errorBox} role="alert">
+              <WarningCircle size={18} weight="fill" aria-hidden="true" />
+              <span>
+                Your plan now allows {seatLimit} member
+                {seatLimit === 1 ? '' : 's'} per workspace, but this
+                workspace has {members.length} ({members.length - seatLimit} over
+                the limit). Everyone keeps access until{' '}
+                {formatDate(seatGraceEndsAt)}; after that the most recently
+                added members beyond the limit are removed automatically.
+                Upgrade your plan or remove members now to avoid removals.
+              </span>
+            </div>
+          ) : null}
+
+          {removedMembers.length > 0 ? (
+            <section className={styles.card} aria-label="Removed members">
+              <div className={styles.sectionHeader}>
+                <div>
+                  <span className={styles.eyebrow}>Removed members</span>
+                  <h2>Members removed after a plan change</h2>
+                  <p>
+                    These members were removed automatically because the
+                    workspace exceeded its seat limit after a downgrade.
+                  </p>
+                </div>
+              </div>
+              <div className={styles.memberList}>
+                {removedMembers.map((member) => (
+                  <div className={styles.memberRow} key={member.userId}>
+                    <div className={styles.memberIdentity}>
+                      <div className={styles.avatar} aria-hidden="true">
+                        {(member.firstName?.[0] ||
+                          member.email?.[0] ||
+                          '?').toUpperCase()}
+                      </div>
+                      <div className={styles.memberCopy}>
+                        <strong>{memberName(member)}</strong>
+                        <span>{member.email || 'No email'}</span>
+                      </div>
+                    </div>
+                    <div className={styles.memberMeta}>
+                      <span className={styles.muted}>
+                        Removed {formatDate(member.removedAt)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           {canInvite ? (
             <section className={styles.card}>
               <div className={styles.sectionHeader}>
@@ -698,7 +764,7 @@ export default function MembersPage() {
                 <button
                   type="submit"
                   className="primary-btn"
-                  disabled={Boolean(busyKey)}
+                  disabled={Boolean(busyKey) || overSeatLimit}
                 >
                   {busyKey === 'invite' ? 'Sending...' : 'Send invitation'}
                 </button>

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import './app.css'
 
@@ -7,7 +7,9 @@ import ProtectedRoute from './components/routing/protectedRoute/protectedRoute.j
 import PublicRoute from './components/routing/publicRoute/publicRoute.jsx'
 import RouteDataProviders from './components/routing/routeDataProviders/routeDataProviders.jsx'
 import CookieBanner from './components/consent/cookieBanner.jsx'
+import BarLoader from './components/barLoader/barLoader.jsx'
 import { useConsent } from './context/consentContext.jsx'
+import { FeatureFlagProvider, useFeatureFlags } from './context/featureFlagContext.jsx'
 import { DeliverableProvider } from './context/deliverableContext.jsx'
 import { recordVisit } from './utils/visitorMeasurement.js'
 
@@ -42,6 +44,9 @@ const ActionCenterPage = lazy(() => import('./pages/actionCenterPage/actionCente
 const FollowUpsPage = lazy(() => import('./pages/followUpsPage/followUpsPage.jsx'))
 const AccountDeletedPage = lazy(() => import('./pages/accountDeletedPage/accountDeletedPage.jsx'))
 const UnsubscribePage = lazy(() => import('./pages/unsubscribePage/unsubscribePage.jsx'))
+const TermsPage = lazy(() => import('./pages/termsPage/termsPage.jsx'))
+const PrivacyPage = lazy(() => import('./pages/privacyPage/privacyPage.jsx'))
+const RefundPage = lazy(() => import('./pages/refundPage/refundPage.jsx'))
 const InvitePage = lazy(() => import('./pages/invitePage/invitePage.jsx'))
 const WorkspacesPage = lazy(() => import('./pages/workspacesPage/workspacesPage.jsx'))
 const MembersPage = lazy(() => import('./pages/membersPage/membersPage.jsx'))
@@ -49,6 +54,16 @@ const RecycleBinPage = lazy(() => import('./pages/recycleBinPage/recycleBinPage.
 const WorkspaceDeletePage = lazy(() => import('./pages/workspaceDeletePage/workspaceDeletePage.jsx'))
 
 import HomeRoute from './components/routing/homeRoute/homeRoute.jsx'
+
+function FeatureRoute({ feature, children }) {
+  const { isEnabled } = useFeatureFlags()
+
+  if (!isEnabled(feature)) {
+    return <Navigate to="/dashboard" replace />
+  }
+
+  return children
+}
 
 function App() {
   const { analytics, status } = useConsent()
@@ -65,7 +80,7 @@ function App() {
 
   return (
     <>
-      <Suspense fallback={<div className="route-loading">Loading Rayern...</div>}>
+      <Suspense fallback={<div className="route-loading"><BarLoader /> Loading Rayern...</div>}>
         <Routes>
       {/* Root entry */}
       <Route
@@ -120,6 +135,24 @@ function App() {
         element={<UnsubscribePage />}
       />
 
+      {/* Public Terms of Service page. Available signed in or signed out. */}
+      <Route
+        path="/terms"
+        element={<TermsPage />}
+      />
+
+      {/* Public Privacy Policy page. Available signed in or signed out. */}
+      <Route
+        path="/privacy"
+        element={<PrivacyPage />}
+      />
+
+      {/* Public Refund Policy page. Available signed in or signed out. */}
+      <Route
+        path="/refund"
+        element={<RefundPage />}
+      />
+
       {/* Workspace invitation accept. Outside PublicRoute and ProtectedRoute
           so both signed-out and signed-in visitors can open the link. */}
       <Route
@@ -138,7 +171,7 @@ function App() {
       />
 
       {/* Protected routes */}
-      <Route element={<ProtectedRoute />}>
+      <Route element={<FeatureFlagProvider><ProtectedRoute /></FeatureFlagProvider>}>
         <Route element={<RouteDataProviders />}>
         <Route
           path="/dashboard"
@@ -147,42 +180,42 @@ function App() {
 
         <Route
           path="/clients/:id"
-          element={<ClientProfilePage />}
+          element={<FeatureRoute feature="clients"><ClientProfilePage /></FeatureRoute>}
         />
 
         <Route
           path="/clients"
-          element={<ClientsPage />}
+          element={<FeatureRoute feature="clients"><ClientsPage /></FeatureRoute>}
         />
 
         <Route
           path="/leads"
-          element={<LeadsPage />}
+          element={<FeatureRoute feature="leads"><LeadsPage /></FeatureRoute>}
         />
 
         <Route
           path="/leads/:id"
-          element={<LeadsProfilePage />}
+          element={<FeatureRoute feature="leads"><LeadsProfilePage /></FeatureRoute>}
         />
 
         <Route
           path="/projects"
-          element={<ProjectsPage />}
+          element={<FeatureRoute feature="projects"><ProjectsPage /></FeatureRoute>}
         />
 
         <Route
           path="/projects/:id"
-          element={<ProjectProfilePage />}
+          element={<FeatureRoute feature="projects"><ProjectProfilePage /></FeatureRoute>}
         />
 
         <Route
           path="/tasks"
-          element={<TasksPage />}
+          element={<FeatureRoute feature="tasks"><TasksPage /></FeatureRoute>}
         />
 
         <Route
           path="/tasks/:id"
-          element={<TaskProfilePage />}
+          element={<FeatureRoute feature="tasks"><TaskProfilePage /></FeatureRoute>}
         />
 
         <Route
@@ -190,7 +223,7 @@ function App() {
           element={
             <Suspense fallback={<div className="route-loading">Loading meetings...</div>}>
               <MeetingProvider>
-                <MeetingsPage />
+                <FeatureRoute feature="meetings"><MeetingsPage /></FeatureRoute>
               </MeetingProvider>
             </Suspense>
           }
@@ -198,17 +231,17 @@ function App() {
 
         <Route
           path="/documents"
-          element={<DocumentsPage />}
+          element={<FeatureRoute feature="documents"><DocumentsPage /></FeatureRoute>}
         />
 
         <Route
           path="/deliverables"
-          element={<DeliverablesPage />}
+          element={<FeatureRoute feature="deliverables"><DeliverablesPage /></FeatureRoute>}
         />
 
         <Route
           path="/review/:id"
-          element={<ReviewPage />}
+          element={<FeatureRoute feature="reviews"><ReviewPage /></FeatureRoute>}
         />
 
         <Route
@@ -218,12 +251,12 @@ function App() {
 
         <Route
           path="/settings/billing"
-          element={<BillingPage />}
+          element={<FeatureRoute feature="billing"><BillingPage /></FeatureRoute>}
         />
 
         <Route
           path="/notifications"
-          element={<NotificationsPage />}
+          element={<FeatureRoute feature="notifications"><NotificationsPage /></FeatureRoute>}
         />
 
         <Route
@@ -238,17 +271,17 @@ function App() {
 
         <Route
           path="/settings/members"
-          element={<MembersPage />}
+          element={<FeatureRoute feature="teams"><MembersPage /></FeatureRoute>}
         />
 
         <Route
           path="/settings/workspaces"
-          element={<WorkspacesPage />}
+          element={<FeatureRoute feature="workspaces"><WorkspacesPage /></FeatureRoute>}
         />
 
         <Route
           path="/settings/recycle-bin"
-          element={<RecycleBinPage />}
+          element={<FeatureRoute feature="recyclebin"><RecycleBinPage /></FeatureRoute>}
         />
 
         <Route
@@ -263,17 +296,17 @@ function App() {
 
         <Route
           path="/admin/waitlist"
-          element={<AdminWaitlistPage />}
+          element={<FeatureRoute feature="waitlist"><AdminWaitlistPage /></FeatureRoute>}
         />
 
         <Route
           path="/action-center"
-          element={<ActionCenterPage />}
+          element={<FeatureRoute feature="actioncenter"><ActionCenterPage /></FeatureRoute>}
         />
 
         <Route
           path="/follow-ups"
-          element={<FollowUpsPage />}
+          element={<FeatureRoute feature="followups"><FollowUpsPage /></FeatureRoute>}
         />
 
         <Route

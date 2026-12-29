@@ -27,9 +27,9 @@
   cursor: pointer;
 
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+    background var(--motion-duration-feedback) var(--motion-ease-move),
+    border-color var(--motion-duration-feedback) var(--motion-ease-move),
+    transform var(--motion-duration-feedback) var(--motion-ease-move);
 }
 
 .bellButton:hover {
@@ -89,7 +89,7 @@
     0 24px 60px rgba(15, 23, 42, 0.14),
     0 4px 12px rgba(15, 23, 42, 0.06);
 
-  animation: notificationOpen 0.16s ease-out;
+  animation: notificationOpen var(--motion-duration-menu) var(--motion-ease-enter);
 }
 
 @keyframes notificationOpen {
@@ -171,7 +171,7 @@
     rgba(148, 163, 184, 0.12);
 
   transition:
-    background 0.15s ease;
+    background var(--motion-duration-feedback) var(--motion-ease-move);
 }
 
 .notification:hover {
@@ -347,5 +347,14 @@
 
   .notificationList {
     max-height: calc(100vh - 180px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropdown {
+    animation: none;
+  }
+
+  .bellButton {
+    transition: none;
   }
 }

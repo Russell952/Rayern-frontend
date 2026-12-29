@@ -68,7 +68,7 @@ try {
 
   check('the route is not inside the protected block', () => {
     const routeIndex = app.indexOf('path="/unsubscribe"')
-    const protectedIndex = app.indexOf('<Route element={<ProtectedRoute />}>')
+    const protectedIndex = app.indexOf('<ProtectedRoute />')
     assertEqual(routeIndex >= 0 && routeIndex < protectedIndex, true,
       '/unsubscribe must sit before the protected routes')
   })

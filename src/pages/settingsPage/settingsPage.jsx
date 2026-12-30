@@ -194,7 +194,7 @@ export default function SettingsPage() {
           </section>
 
           <div className={styles.sections}>
-            {settingsSections.map((section) => (
+            {visibleSections.map((section) => (
               <section
                 className={styles.section}
                 key={section.title}

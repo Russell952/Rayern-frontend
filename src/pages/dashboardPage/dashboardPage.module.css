@@ -82,7 +82,7 @@
   letter-spacing: 0.01em;
 }
 
-.heroCopy h3 {
+.heroCopy h2 {
   margin: 14px 0 10px;
 
   color: #18181b;
@@ -737,7 +737,7 @@
     border-radius: 16px;
   }
 
-  .heroCopy h3 {
+  .heroCopy h2 {
     font-size: 21px;
   }
 

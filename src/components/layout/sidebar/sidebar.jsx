@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   House,
@@ -44,11 +44,30 @@ export default function Sidebar() {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
 
   const navigate = useNavigate()
+  const toggleRef = useRef(null)
 
   const { logout } = useAuth()
   const { isEnabled } = useFeatureFlags()
 
   const closeSidebar = () => setIsOpen(false)
+
+  // On small screens the sidebar is an off-canvas panel.
+  // Escape closes it and returns focus to the toggle button.
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined
+    }
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
 
   const handleSignOut = async () => {
     if (isSigningOut) return
@@ -64,10 +83,12 @@ export default function Sidebar() {
   return (
     <div className="sidebar-shell">
       <button
+        ref={toggleRef}
         className="sidebar-toggle"
         type="button"
-        aria-label="Toggle navigation"
+        aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
         aria-expanded={isOpen}
+        aria-controls="workspace-sidebar"
         onClick={() => setIsOpen((value) => !value)}
       >
         {isOpen ? <X weight="bold" /> : <List weight="bold" />}
@@ -75,10 +96,10 @@ export default function Sidebar() {
 
       <button className={`sidebar-overlay ${isOpen ? 'is-visible' : ''}`} type="button" aria-label="Close navigation" onClick={closeSidebar} />
 
-      <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`} aria-label="Workspace navigation">
+      <aside id="workspace-sidebar" className={`sidebar ${isOpen ? 'sidebar-open' : ''}`} aria-label="Workspace navigation">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true">
-            <img src={logo} alt="Rayern Logo" className='rayern-logo' />
+            <img src={logo} alt="" className='rayern-logo' />
           </div>
           <div>
             <h2>RAYERN</h2>

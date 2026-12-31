@@ -417,11 +417,11 @@ export default function DashboardPage() {
                   Business overview
                 </span>
 
-                <h3 id="dashboard-summary-title">
+                <h2 id="dashboard-summary-title">
                   Everything your client pipeline
                   needs, connected in one calm
                   workspace.
-                </h3>
+                </h2>
 
                 <p>
                   Track client conversations,

@@ -25,7 +25,7 @@ const Input = forwardRef(function Input({ label, name, value, onChange, type = '
         />
       </span>
       {error ? (
-        <span id={`${name}-error`} className={styles.errorText}>
+        <span id={`${name}-error`} className={styles.errorText} role="alert">
           {error}
         </span>
       ) : null}

@@ -44,11 +44,21 @@ export default function TaskToolbar({ search, onSearchChange, filter, onFilterCh
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.toggleGroup} role="tablist" aria-label="Task-view toggle">
-          <button className={viewMode === 'board' ? styles.active : ''} type="button" onClick={() => onViewChange('board')}>
+        <div className={styles.toggleGroup} role="group" aria-label="Task-view toggle">
+          <button
+            className={viewMode === 'board' ? styles.active : ''}
+            type="button"
+            aria-pressed={viewMode === 'board'}
+            onClick={() => onViewChange('board')}
+          >
             Board
           </button>
-          <button className={viewMode === 'list' ? styles.active : ''} type="button" onClick={() => onViewChange('list')}>
+          <button
+            className={viewMode === 'list' ? styles.active : ''}
+            type="button"
+            aria-pressed={viewMode === 'list'}
+            onClick={() => onViewChange('list')}
+          >
             List
           </button>
         </div>

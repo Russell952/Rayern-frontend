@@ -209,9 +209,14 @@ export default function DocumentsPage() {
     return (
       <PageLayout title="Document Center" subtitle="Files & records" actions={<button className="primary-btn" type="button">+ Upload</button>}>
         <PageSection eyebrow="Repository" title="Shared client materials">
-          <div className={styles.loadingPanel}>
+          <div
+            className={styles.loadingPanel}
+            role="status"
+            aria-live="polite"
+            aria-label="Loading documents"
+          >
             {Array.from({ length: 3 }, (_, index) => (
-              <div className={styles.loadingCard} key={index}>
+              <div className={styles.loadingCard} key={index} aria-hidden="true">
                 <div className={`${styles.loadingLine} ${styles.loadingLineWide}`} />
                 <div className={`${styles.loadingLine} ${styles.loadingLineMedium}`} />
                 <div className={`${styles.loadingLine} ${styles.loadingLineShort}`} />
@@ -287,15 +292,18 @@ export default function DocumentsPage() {
             )}
           </div>
         ) : (
-          <PageTable columns={['Document', 'Type', 'Owner', 'Updated', 'Actions']}>
+          <PageTable
+            label="Documents list"
+            columns={['Document', 'Type', 'Owner', 'Updated', 'Actions']}
+          >
             {filteredDocuments.length > 0 ? (
               filteredDocuments.map((document) => (
-                <div className="table-row" key={document.id}>
-                  <strong>{document.title}</strong>
-                  <span>{document.type}</span>
-                  <span>{document.owner}</span>
-                  <span>{document.updated}</span>
-                  <span>
+                <div className="table-row" key={document.id} role="row">
+                  <strong role="cell">{document.title}</strong>
+                  <span role="cell">{document.type}</span>
+                  <span role="cell">{document.owner}</span>
+                  <span role="cell">{document.updated}</span>
+                  <span role="cell">
                     <button className="ghost-btn" type="button" onClick={() => handlePreview(document)}>
                       Preview
                     </button>{' '}
@@ -312,8 +320,8 @@ export default function DocumentsPage() {
                 </div>
               ))
             ) : (
-              <div className="table-row">
-                <span>No matching documents</span>
+              <div className="table-row" role="row">
+                <span role="cell">No matching documents</span>
               </div>
             )}
           </PageTable>

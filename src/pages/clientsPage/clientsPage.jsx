@@ -50,6 +50,8 @@ export default function ClientsPage() {
   const [form, setForm] =
     useState(EMPTY_FORM)
 
+  const [formErrors, setFormErrors] = useState({})
+
   const [isSaving, setIsSaving] =
     useState(false)
 
@@ -84,6 +86,7 @@ export default function ClientsPage() {
   const openCreateModal = () => {
     setEditingClient(null)
     setForm(EMPTY_FORM)
+    setFormErrors({})
     clearError()
     setIsModalOpen(true)
   }
@@ -130,6 +133,7 @@ export default function ClientsPage() {
       notes: client.notes || '',
     })
 
+    setFormErrors({})
     clearError()
     setIsModalOpen(true)
   }
@@ -140,6 +144,7 @@ export default function ClientsPage() {
     setIsModalOpen(false)
     setEditingClient(null)
     setForm(EMPTY_FORM)
+    setFormErrors({})
     clearError()
   }
 
@@ -150,16 +155,35 @@ export default function ClientsPage() {
       ...current,
       [name]: value,
     }))
+
+    setFormErrors((currentErrors) => {
+      if (!currentErrors[name]) return currentErrors
+      const nextErrors = { ...currentErrors }
+      delete nextErrors[name]
+      return nextErrors
+    })
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (
-      !form.name.trim() ||
-      !form.email.trim() ||
-      !form.status
-    ) {
+    const nextErrors = {}
+
+    if (!form.name.trim()) {
+      nextErrors.name = 'Name is required.'
+    }
+
+    if (!form.email.trim()) {
+      nextErrors.email = 'Email is required.'
+    }
+
+    setFormErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      const firstInvalid = Object.keys(nextErrors)[0]
+      event.currentTarget.querySelector(
+        `[name="${firstInvalid}"]`,
+      )?.focus()
       return
     }
 
@@ -577,6 +601,7 @@ export default function ClientsPage() {
           id="client-form"
           className={styles.form}
           onSubmit={handleSubmit}
+          noValidate
         >
           <div className={styles.formGrid}>
             <div className={styles.field}>
@@ -590,8 +615,22 @@ export default function ClientsPage() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Client name"
+                aria-invalid={Boolean(formErrors.name)}
+                aria-describedby={
+                  formErrors.name ? 'client-name-error' : undefined
+                }
                 required
               />
+
+              {formErrors.name ? (
+                <span
+                  id="client-name-error"
+                  className={styles.fieldError}
+                  role="alert"
+                >
+                  {formErrors.name}
+                </span>
+              ) : null}
             </div>
 
             <div className={styles.field}>
@@ -621,7 +660,21 @@ export default function ClientsPage() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="client@example.com"
+                aria-invalid={Boolean(formErrors.email)}
+                aria-describedby={
+                  formErrors.email ? 'client-email-error' : undefined
+                }
               />
+
+              {formErrors.email ? (
+                <span
+                  id="client-email-error"
+                  className={styles.fieldError}
+                  role="alert"
+                >
+                  {formErrors.email}
+                </span>
+              ) : null}
             </div>
 
             <div className={styles.field}>

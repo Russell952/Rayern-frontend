@@ -54,7 +54,6 @@ export default function TaskForm({
           placeholder="Finalize onboarding checklist"
           error={errors.title}
           required
-          autoFocus
         />
 
         <Select

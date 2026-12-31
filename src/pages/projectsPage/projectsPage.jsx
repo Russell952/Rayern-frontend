@@ -80,6 +80,8 @@ export default function ProjectsPage() {
   const [formValues, setFormValues] =
     useState(initialForm)
 
+  const [formErrors, setFormErrors] = useState({})
+
   const [isSubmitting, setIsSubmitting] =
     useState(false)
 
@@ -96,6 +98,7 @@ export default function ProjectsPage() {
   const openModal = () => {
     clearError()
     setFormValues(initialForm)
+    setFormErrors({})
     setIsModalOpen(true)
   }
 
@@ -120,11 +123,19 @@ export default function ProjectsPage() {
 
     setIsModalOpen(false)
     setFormValues(initialForm)
+    setFormErrors({})
     clearError()
   }
 
   const handleChange = (event) => {
     const { name, value } = event.target
+
+    setFormErrors((currentErrors) => {
+      if (!currentErrors[name]) return currentErrors
+      const nextErrors = { ...currentErrors }
+      delete nextErrors[name]
+      return nextErrors
+    })
 
     if (name === 'template') {
       const template = templates.find(
@@ -169,11 +180,22 @@ export default function ProjectsPage() {
   const handleSubmit = async (event) => {
     event.preventDefault()
 
+    const nextErrors = {}
+
     if (!formValues.name.trim()) {
-      return
+      nextErrors.name = 'Project name is required.'
     }
 
     if (!formValues.client) {
+      nextErrors.client = 'Client is required.'
+    }
+
+    setFormErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      event.currentTarget.elements[
+        Object.keys(nextErrors)[0]
+      ]?.focus()
       return
     }
 
@@ -457,9 +479,9 @@ export default function ProjectsPage() {
               Operations
             </p>
 
-            <h3>
+            <h2>
               Delivery schedule
-            </h3>
+            </h2>
           </div>
         </div>
 
@@ -624,7 +646,7 @@ export default function ProjectsPage() {
           <div>
             <p className="eyebrow">Reusable shapes</p>
 
-            <h3>Templates</h3>
+            <h2>Templates</h2>
           </div>
         </div>
 
@@ -756,6 +778,7 @@ export default function ProjectsPage() {
             value={formValues.name}
             onChange={handleChange}
             placeholder="Website refresh"
+            error={formErrors.name}
             required
           />
 
@@ -786,6 +809,7 @@ export default function ProjectsPage() {
               clientsLoading ||
               clients.length === 0
             }
+            error={formErrors.client}
             required
           />
 

@@ -30,7 +30,11 @@ const NotificationsPage = lazy(() => import('./pages/notificationsPage/notificat
 const ProfileSettingsPage = lazy(() => import('./pages/profileSettingsPage/profileSettingsPage.jsx'))
 const WorkspaceSettingsPage = lazy(() => import('./pages/workspaceSettingsPage/workspaceSettingsPage.jsx'))
 const MeetingsPage = lazy(() => import('./pages/meetingsPage/meetingsPage.jsx'))
-const MeetingProvider = lazy(() => import('./context/meetingContext.jsx'))
+const MeetingProvider = lazy(() =>
+  import('./context/meetingContext.jsx').then((module) => ({
+    default: module.MeetingProvider,
+  })),
+)
 const ProjectProfilePage = lazy(() => import('./pages/projectProfilePage/projectProfilePage.jsx'))
 const TaskProfilePage = lazy(() => import('./pages/taskProfilePage/taskProfilePage.jsx'))
 const LoginPage = lazy(() => import('./pages/loginPage/loginPage.jsx'))

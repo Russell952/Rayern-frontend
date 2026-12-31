@@ -24,6 +24,14 @@ export default function Dropdown({
   useEffect(() => {
     if (!open) return undefined
 
+    const previousActiveElement = document.activeElement
+
+    // Move focus into the menu when it opens.
+    const firstItem = menuRef.current?.querySelector(
+      'button:not([disabled]), a[href]',
+    )
+    firstItem?.focus()
+
     const onPointerDown = (event) => {
       if (!menuRef.current?.contains(event.target)) {
         close()
@@ -57,6 +65,15 @@ export default function Dropdown({
     return () => {
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+
+      // Return focus to the opener only when nothing else took focus
+      // (for example, when an item closed the menu and opened a modal).
+      if (
+        previousActiveElement instanceof HTMLElement &&
+        document.activeElement === document.body
+      ) {
+        previousActiveElement.focus()
+      }
     }
   }, [open, close])
 

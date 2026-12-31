@@ -26,6 +26,8 @@ export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false)
 
   const containerRef = useRef(null)
+  const bellRef = useRef(null)
+  const panelRef = useRef(null)
 
   const {
     notifications,
@@ -59,6 +61,55 @@ export default function NotificationBell() {
     }
   }, [])
 
+  // Keyboard support: focus moves into the panel when it opens,
+  // Escape closes it and returns focus to the bell button, and Tab
+  // stays inside the panel while it is open.
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined
+    }
+
+    const panel = panelRef.current
+    const focusableSelector =
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    const focusables = panel
+      ? Array.from(panel.querySelectorAll(focusableSelector))
+      : []
+    focusables[0]?.focus()
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setIsOpen(false)
+        bellRef.current?.focus()
+        return
+      }
+
+      if (event.key !== 'Tab' || !panel) {
+        return
+      }
+
+      const items = Array.from(
+        panel.querySelectorAll(focusableSelector),
+      )
+      if (items.length === 0) return
+
+      const first = items[0]
+      const last = items[items.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
+
   const handleNotificationClick = (id) => {
     markAsRead(id)
     setIsOpen(false)
@@ -70,6 +121,7 @@ export default function NotificationBell() {
       ref={containerRef}
     >
       <button
+        ref={bellRef}
         className={styles.bellButton}
         type="button"
         aria-label={`Notifications${
@@ -77,6 +129,7 @@ export default function NotificationBell() {
             ? `, ${unreadCount} unread`
             : ''
         }`}
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() =>
           setIsOpen((current) => !current)
@@ -98,6 +151,7 @@ export default function NotificationBell() {
 
       {isOpen && (
         <div
+          ref={panelRef}
           className={styles.dropdown}
           role="dialog"
           aria-label="Notifications"

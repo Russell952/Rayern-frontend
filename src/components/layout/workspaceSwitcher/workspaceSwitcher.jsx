@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Buildings,
@@ -32,11 +32,58 @@ export default function WorkspaceSwitcher() {
   const { isEnabled } = useFeatureFlags()
 
   const [isOpen, setIsOpen] = useState(false)
+  const triggerRef = useRef(null)
+  const menuRef = useRef(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [errorCode, setErrorCode] = useState('')
   const [isCreating, setIsCreating] = useState(false)
+
+  // Keyboard support: focus moves into the menu when it opens,
+  // Escape closes it and returns focus to the trigger, and Tab
+  // stays inside the menu while it is open.
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined
+    }
+
+    const menu = menuRef.current
+    const focusableSelector =
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    const firstFocusable = menu?.querySelector(focusableSelector)
+    firstFocusable?.focus()
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setIsOpen(false)
+        triggerRef.current?.focus()
+        return
+      }
+
+      if (event.key !== 'Tab' || !menu) {
+        return
+      }
+
+      const options = Array.from(menu.querySelectorAll(focusableSelector))
+      if (options.length === 0) return
+
+      const first = options[0]
+      const last = options[options.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
 
   // Keep single-workspace users (most Starter accounts) clutter-free.
   if (workspaces.length <= 1 || !currentWorkspace) {
@@ -97,6 +144,7 @@ export default function WorkspaceSwitcher() {
   return (
     <div className={styles.switcher}>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-haspopup="listbox"
@@ -126,7 +174,7 @@ export default function WorkspaceSwitcher() {
             aria-label="Close workspace menu"
             onClick={closeMenus}
           />
-          <div className={styles.menu} role="listbox" aria-label="Your workspaces">
+          <div ref={menuRef} className={styles.menu} role="listbox" aria-label="Your workspaces">
             <div className={styles.menuList}>
               {workspaces.map((workspace) => {
                 const isCurrent =

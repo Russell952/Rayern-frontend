@@ -35,7 +35,7 @@ export default function RouteDataProviders() {
 
   // Follow-ups expose optional links to these records, so the same providers
   // (and therefore the same owner-scoped API lists) are mounted here too.
-  if (isDashboard || isClients || isClientProfile || isProjects || isProjectProfile || isFollowUps) {
+  if (isDashboard || isClients || isClientProfile || isProjects || isProjectProfile || isFollowUps || isMeetings) {
     content = withProvider(content, ClientProvider)
   }
 
@@ -58,7 +58,8 @@ export default function RouteDataProviders() {
     isTasks ||
     isTaskProfile ||
     isDeliverables ||
-    isFollowUps
+    isFollowUps ||
+    isMeetings
   ) {
     content = withProvider(content, ProjectProvider)
   }

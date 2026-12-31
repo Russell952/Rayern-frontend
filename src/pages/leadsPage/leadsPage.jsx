@@ -72,6 +72,7 @@ export default function LeadsPage() {
   const [editingLead, setEditingLead] = useState(null)
 
   const [formValues, setFormValues] = useState(defaultForm)
+  const [formErrors, setFormErrors] = useState({})
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [openMenuId, setOpenMenuId] = useState(null)
@@ -97,6 +98,7 @@ export default function LeadsPage() {
   const openCreateModal = () => {
     setEditingLead(null)
     setFormValues(defaultForm)
+    setFormErrors({})
     setOpenMenuId(null)
     clearError()
     setIsModalOpen(true)
@@ -117,6 +119,7 @@ export default function LeadsPage() {
       notes: lead.notes || '',
     })
 
+    setFormErrors({})
     clearError()
     setIsModalOpen(true)
   }
@@ -127,6 +130,7 @@ export default function LeadsPage() {
     setIsModalOpen(false)
     setEditingLead(null)
     setFormValues(defaultForm)
+    setFormErrors({})
   }
 
   const handleChange = (event) => {
@@ -136,15 +140,34 @@ export default function LeadsPage() {
       ...currentValues,
       [name]: value,
     }))
+
+    setFormErrors((currentErrors) => {
+      if (!currentErrors[name]) return currentErrors
+      const nextErrors = { ...currentErrors }
+      delete nextErrors[name]
+      return nextErrors
+    })
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (
-      !formValues.name.trim() ||
-      !formValues.email.trim()
-    ) {
+    const nextErrors = {}
+
+    if (!formValues.name.trim()) {
+      nextErrors.name = 'Lead name is required.'
+    }
+
+    if (!formValues.email.trim()) {
+      nextErrors.email = 'Email is required.'
+    }
+
+    setFormErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      event.currentTarget.elements[
+        Object.keys(nextErrors)[0]
+      ]?.focus()
       return
     }
 
@@ -521,6 +544,7 @@ export default function LeadsPage() {
             value={formValues.name}
             onChange={handleChange}
             placeholder="Ava from NorthPeak"
+            error={formErrors.name}
             required
           />
 
@@ -531,6 +555,7 @@ export default function LeadsPage() {
             value={formValues.email}
             onChange={handleChange}
             placeholder="ava@example.com"
+            error={formErrors.email}
             required
           />
 

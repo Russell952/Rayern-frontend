@@ -18,7 +18,7 @@ export default function Textarea({ label, name, value, onChange, placeholder, er
         {...rest}
       />
       {error ? (
-        <span id={`${name}-error`} className={styles.errorText}>
+        <span id={`${name}-error`} className={styles.errorText} role="alert">
           {error}
         </span>
       ) : null}

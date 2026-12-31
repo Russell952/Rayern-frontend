@@ -31,11 +31,21 @@ export default function DocumentsToolbar({ search, onSearchChange, typeFilter, o
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.toggleGroup} role="tablist" aria-label="Document view switcher">
-          <button className={viewMode === 'grid' ? styles.active : ''} type="button" onClick={() => onViewModeChange('grid')}>
+        <div className={styles.toggleGroup} role="group" aria-label="Document view switcher">
+          <button
+            className={viewMode === 'grid' ? styles.active : ''}
+            type="button"
+            aria-pressed={viewMode === 'grid'}
+            onClick={() => onViewModeChange('grid')}
+          >
             Grid
           </button>
-          <button className={viewMode === 'list' ? styles.active : ''} type="button" onClick={() => onViewModeChange('list')}>
+          <button
+            className={viewMode === 'list' ? styles.active : ''}
+            type="button"
+            aria-pressed={viewMode === 'list'}
+            onClick={() => onViewModeChange('list')}
+          >
             List
           </button>
         </div>

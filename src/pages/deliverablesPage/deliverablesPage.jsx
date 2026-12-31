@@ -230,7 +230,10 @@ export default function DeliverablesPage() {
     event.preventDefault()
     const nextErrors = validateForm(form)
     setFormErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
+    if (Object.keys(nextErrors).length > 0) {
+      event.currentTarget.elements[Object.keys(nextErrors)[0]]?.focus()
+      return
+    }
     setIsSaving(true)
     try {
       let savedItem = null
@@ -365,6 +368,7 @@ export default function DeliverablesPage() {
         <div className={styles.statusFilters}>
           {statuses.map((status) => (
             <button key={status} type="button"
+              aria-pressed={statusFilter === status}
               className={statusFilter === status ? styles.filterChipActive : styles.filterChip}
               onClick={() => setStatusFilter(status)}>{status}</button>
           ))}
@@ -466,7 +470,7 @@ export default function DeliverablesPage() {
       >
         <form id="deliverable-form" onSubmit={handleSave} className={styles.form} noValidate>
           <Input label="Deliverable name" name="title" value={form.title} onChange={handleChange}
-            placeholder="Homepage design" error={formErrors.title} required autoFocus />
+            placeholder="Homepage design" error={formErrors.title} required />
           {editing ? (
             <Select label="Project" name="projectId" value={getProjectIdOf(editing) ?? ''}
               onChange={handleChange}
@@ -510,7 +514,7 @@ export default function DeliverablesPage() {
               {previewImageUrl ? (
                 <div className={styles.imagePreview}>
                   <img src={previewImageUrl} alt="Preview" />
-                  <button className={styles.removeImage} type="button"
+                  <button className={styles.removeImage} type="button" aria-label="Remove preview image"
                     onClick={() => { setPreviewImageFile(null); setPreviewImageUrl(null); if (fileInputRef.current) fileInputRef.current.value = '' }}>
                     <X size={14} weight="bold" aria-hidden="true" />
                   </button>
@@ -519,6 +523,7 @@ export default function DeliverablesPage() {
                 <label className={styles.imageUpload}>
                   <input ref={fileInputRef} type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
+                    aria-label="Choose a preview image"
                     onChange={handlePreviewImageSelect} className={styles.imageInput} />
                   <ImageIcon size={20} weight="duotone" aria-hidden="true" />
                   <span>Choose an image</span>

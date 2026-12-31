@@ -32,6 +32,10 @@
   background: var(--background);
 }
 
+.content-area:focus {
+  outline: none;
+}
+
 /* =========================================================
    Sidebar
    ========================================================= */
@@ -105,7 +109,11 @@
 .sidebar-nav a.active {
   background: rgba(255, 255, 255, 0.09);
   color: white;
-  outline: none;
+}
+
+.sidebar-nav a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .sidebar-nav-link {
@@ -129,7 +137,11 @@
 .sidebar-nav-link:focus-visible {
   background: rgba(255, 255, 255, 0.09);
   color: white;
-  outline: none;
+}
+
+.sidebar-nav-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .sidebar-footer {
@@ -157,7 +169,11 @@
 .sidebar-preferences:focus-visible {
   background: rgba(255, 255, 255, 0.09);
   color: white;
-  outline: none;
+}
+
+.sidebar-preferences:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .sidebar-signout {
@@ -180,7 +196,11 @@
 .sidebar-signout:focus-visible {
   background: rgba(248, 113, 113, 0.15);
   color: #fca5a5;
-  outline: none;
+}
+
+.sidebar-signout:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .sidebar-signout:disabled {
@@ -891,14 +911,19 @@
     background: rgba(15, 23, 42, 0.38);
 
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
 
-    transition: opacity var(--motion-duration-page) var(--motion-ease-move);
+    transition:
+      opacity var(--motion-duration-page) var(--motion-ease-move),
+      visibility 0s linear var(--motion-duration-page);
   }
 
   .sidebar-overlay.is-visible {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition: opacity var(--motion-duration-page) var(--motion-ease-move);
   }
 
   .sidebar {
@@ -910,7 +935,10 @@
     width: min(84vw, 280px);
 
     transform: translateX(-100%);
-    transition: transform var(--motion-duration-drawer) var(--motion-ease-move);
+    visibility: hidden;
+    transition:
+      transform var(--motion-duration-drawer) var(--motion-ease-move),
+      visibility 0s linear var(--motion-duration-drawer);
 
     z-index: 1200;
     padding-bottom: 24px;
@@ -918,6 +946,8 @@
 
   .sidebar.sidebar-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--motion-duration-drawer) var(--motion-ease-move);
   }
 
   .content-area {

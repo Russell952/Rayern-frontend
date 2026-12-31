@@ -30,7 +30,7 @@ export default function Select({ label, name, value, onChange, options, error, r
         ))}
       </select>
       {error ? (
-        <span id={`${name}-error`} className={styles.errorText}>
+        <span id={`${name}-error`} className={styles.errorText} role="alert">
           {error}
         </span>
       ) : null}

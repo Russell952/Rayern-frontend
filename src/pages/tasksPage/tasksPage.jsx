@@ -295,6 +295,7 @@ export default function TasksPage() {
     setFormErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
+      event.currentTarget.elements[Object.keys(nextErrors)[0]]?.focus()
       return
     }
 
@@ -329,6 +330,7 @@ export default function TasksPage() {
     setFormErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
+      event.currentTarget.elements[Object.keys(nextErrors)[0]]?.focus()
       return
     }
 
@@ -514,9 +516,14 @@ export default function TasksPage() {
         }
       >
         <PageSection eyebrow="Execution" title="Current work queue">
-          <div className={styles.loadingPanel}>
+          <div
+            className={styles.loadingPanel}
+            role="status"
+            aria-live="polite"
+            aria-label="Loading tasks"
+          >
             {Array.from({ length: 3 }, (_, index) => (
-              <div className={styles.loadingCard} key={index}>
+              <div className={styles.loadingCard} key={index} aria-hidden="true">
                 <div
                   className={`${styles.loadingLine} ${styles.loadingLineWide}`}
                 />

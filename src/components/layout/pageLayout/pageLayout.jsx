@@ -15,9 +15,13 @@ export default function PageLayout({
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
       <Sidebar />
 
-      <main className="content-area">
+      <main id="main-content" tabIndex={-1} className="content-area">
         <header className="topbar">
           <div className="topbar-copy">
             <p className="eyebrow">

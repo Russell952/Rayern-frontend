@@ -51,7 +51,7 @@ export default function TagInput({ label, value = [], onChange, name, error, req
         />
       </div>
       {error ? (
-        <span id={`${name}-error`} className={styles.errorText}>
+        <span id={`${name}-error`} className={styles.errorText} role="alert">
           {error}
         </span>
       ) : null}

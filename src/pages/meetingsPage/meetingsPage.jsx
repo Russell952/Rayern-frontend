@@ -338,6 +338,9 @@ export default function MeetingsPage() {
     if (
       Object.keys(nextErrors).length > 0
     ) {
+      event.currentTarget.elements[
+        Object.keys(nextErrors)[0]
+      ]?.focus()
       return
     }
 
@@ -561,6 +564,9 @@ export default function MeetingsPage() {
           {isLoading ? (
             <div
               className={styles.skeletonList}
+              role="status"
+              aria-live="polite"
+              aria-label="Loading meetings"
             >
               {Array.from(
                 { length: 3 },
@@ -570,6 +576,7 @@ export default function MeetingsPage() {
                       styles.skeletonRow
                     }
                     key={index}
+                    aria-hidden="true"
                   />
                 ),
               )}
@@ -619,6 +626,7 @@ export default function MeetingsPage() {
                       key={meetingId}
                       role="button"
                       tabIndex={0}
+                      aria-label={`Open meeting: ${meeting.title}`}
                       onClick={() =>
                         openEditModal(
                           meeting,
@@ -840,7 +848,6 @@ export default function MeetingsPage() {
               placeholder="Weekly strategy review"
               error={formErrors.title}
               required
-              autoFocus
             />
 
             <Select

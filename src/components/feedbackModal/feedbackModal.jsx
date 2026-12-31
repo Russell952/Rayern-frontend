@@ -62,14 +62,19 @@ export default function FeedbackModal({ open, onClose }) {
 
     setErrors(nextErrors)
 
-    return Object.keys(nextErrors).length === 0
+    return nextErrors
   }, [feedbackType, message])
 
   const handleSubmit = useCallback(
     async (event) => {
       event.preventDefault()
 
-      if (!validate()) {
+      const validationErrors = validate()
+
+      if (Object.keys(validationErrors).length > 0) {
+        event.currentTarget.elements[
+          Object.keys(validationErrors)[0]
+        ]?.focus()
         return
       }
 

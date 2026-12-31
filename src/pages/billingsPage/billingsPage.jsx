@@ -445,7 +445,11 @@ export default function BillingSettingsPage() {
           )}
 
           {verifyingReference && (
-            <div className={styles.verifyBanner}>
+            <div
+              className={styles.verifyBanner}
+              role="status"
+              aria-live="polite"
+            >
               Confirming your payment…
             </div>
           )}

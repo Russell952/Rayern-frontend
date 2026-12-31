@@ -1136,3 +1136,8 @@
     padding-left: 52px;
   }
 }
+
+.fieldError {
+  color: #b91c1c;
+  font-size: 0.82rem;
+}

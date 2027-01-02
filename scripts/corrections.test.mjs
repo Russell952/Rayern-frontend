@@ -231,7 +231,7 @@ test('notification settings persist preferences through the account API', () => 
 
 test('visit beacons use the mounted route surface, not an app default', () => {
   assert.doesNotMatch(main, /recordVisit\(/)
-  assert.match(app, /location.pathname !== '\/')
+  assert.match(app, /location\\.pathname !== '\\/'/)
   assert.match(app, /recordVisit\('app'\)/)
   assert.match(landing, /recordVisit\('landing'\)/)
   assert.match(landing, /analytics/)

@@ -13,7 +13,6 @@ const EMPTY_FORM = {
   firstName: '',
   lastName: '',
   email: '',
-  phone: '',
   role: '',
   timezone: 'Africa/Lagos',
 }
@@ -59,7 +58,7 @@ export default function ProfileSettingsPage() {
     let active = true
 
     // /profile is the authoritative account record: it includes the
-    // optional settings fields (phone, role, timezone) that the
+    // optional settings fields (role, timezone) that the
     // session payload does not carry.
     api
       .get('/profile')
@@ -80,7 +79,6 @@ export default function ProfileSettingsPage() {
           firstName: profile.firstName ?? '',
           lastName: profile.lastName ?? '',
           email: profile.email ?? '',
-          phone: profile.phone ?? '',
           role: profile.role ?? '',
           timezone:
             profile.timezone || current.timezone,
@@ -101,7 +99,6 @@ export default function ProfileSettingsPage() {
           firstName: '',
           lastName: '',
           email: '',
-          phone: '',
           role: '',
         }))
       })
@@ -174,7 +171,6 @@ export default function ProfileSettingsPage() {
       const response = await api.patch('/profile', {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
-        phone: form.phone.trim(),
         role: form.role.trim(),
         timezone: form.timezone,
       })
@@ -190,7 +186,6 @@ export default function ProfileSettingsPage() {
         ...current,
         firstName: updated.firstName ?? '',
         lastName: updated.lastName ?? '',
-        phone: updated.phone ?? '',
         role: updated.role ?? '',
         timezone:
           updated.timezone || current.timezone,
@@ -426,40 +421,6 @@ export default function ProfileSettingsPage() {
                     Email is managed separately. Change it
                     from the account security section.
                   </span>
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="phone">
-                    Phone number
-                  </label>
-
-                  <input
-                    id="phone"
-                    name="phone"
-                    value={form.phone}
-                    onChange={change}
-                    placeholder="Optional"
-                    autoComplete="tel"
-                    inputMode="tel"
-                    aria-invalid={
-                      Boolean(formErrors.phone) ||
-                      undefined
-                    }
-                  />
-
-                  {formErrors.phone ? (
-                    <span
-                      className={styles.fieldError}
-                      role="alert"
-                    >
-                      {formErrors.phone}
-                    </span>
-                  ) : (
-                    <span className={styles.helpText}>
-                      Saved to your account. Leave empty to
-                      remove it.
-                    </span>
-                  )}
                 </div>
 
                 <div className={styles.field}>

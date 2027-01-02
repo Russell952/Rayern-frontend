@@ -7,7 +7,7 @@
  *      Meetings is an explicit, non-navigating "Coming soon" entry.
  *   2. Workspace branding UI reflects server entitlement state instead
  *      of a hard-coded "Enabled".
- *   3. Account settings persist phone/role/timezone and offer a real
+ *   3. Account settings persist role/timezone and offer a real
  *      verification action; the verification link route exists.
  *   5/6. Review pages consume submitted images and never print a real
  *      client name.
@@ -119,13 +119,13 @@ test('account settings no longer claim to save locally', () => {
   assert.doesNotMatch(profile, /Saved locally for now/)
 })
 
-test('account settings persist phone, role and timezone through the API', () => {
+test('account settings persist role and timezone through the API', () => {
   const patchBlock = profile.slice(
     profile.indexOf("api.patch('/profile'"),
     profile.indexOf("api.patch('/profile'") + 400,
   )
 
-  for (const field of ['firstName', 'lastName', 'phone', 'role', 'timezone']) {
+  for (const field of ['firstName', 'lastName', 'role', 'timezone']) {
     assert.match(
       patchBlock,
       new RegExp(`${field}:`),
@@ -133,8 +133,11 @@ test('account settings persist phone, role and timezone through the API', () => 
     )
   }
 
+  assert.doesNotMatch(patchBlock, /phone:/, 'save payload must not send phone')
+  assert.doesNotMatch(profile, /Phone number/, 'phone field still rendered')
+  assert.doesNotMatch(profile, /name="phone"/, 'phone input still exists')
   assert.match(profile, /\.get\('\/profile'\)/)
-  assert.match(profile, /Saved to your account/)
+  assert.match(profile, /Profile details/)
 })
 
 test('account settings offers a real verify-email action', () => {
@@ -228,7 +231,7 @@ test('notification settings persist preferences through the account API', () => 
 
 test('visit beacons use the mounted route surface, not an app default', () => {
   assert.doesNotMatch(main, /recordVisit\(/)
-  assert.match(app, /location\.pathname !== '\/'/)
+  assert.match(app, /location.pathname !== '\/')
   assert.match(app, /recordVisit\('app'\)/)
   assert.match(landing, /recordVisit\('landing'\)/)
   assert.match(landing, /analytics/)
